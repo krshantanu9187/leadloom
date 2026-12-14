@@ -55,7 +55,9 @@ export default function App() {
     <div className="flex min-h-full gap-5 p-3">
       <Sidebar page={page} setPage={setPage} open={menu} onClose={() => setMenu(false)} />
       <main className="min-w-0 flex-1 pb-10">
-        <Topbar setPage={setPage} onMenu={() => setMenu(true)} onQuickAdd={() => setNewDeal(true)} />
+        <div className="sticky top-0 z-20 -mt-3 bg-linen/90 pt-3 backdrop-blur-sm">
+          <Topbar setPage={setPage} onMenu={() => setMenu(true)} onQuickAdd={() => setNewDeal(true)} />
+        </div>
         <AnimatePresence mode="wait">
           <motion.div key={page} className="mt-6 px-1"
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>
