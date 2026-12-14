@@ -94,7 +94,7 @@ export default function Dashboard({ setPage }) {
 
   return (
     <div>
-      <PageTitle title={greet() + ','} accent="Mr Bobo" sub={`${open.length} open deals · ${money(openV)} in pipeline · ${due.length} tasks need attention`}
+      <PageTitle title={greet() + ','} accent="Shaan" sub={`${open.length} open deals · ${money(openV)} in pipeline · ${due.length} tasks need attention`}
         right={<button onClick={() => setPage('pipeline')} className="forest-btn rounded-xl px-4 py-2 text-sm font-medium text-white">View pipeline</button>} />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">

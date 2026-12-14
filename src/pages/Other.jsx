@@ -43,7 +43,7 @@ export function InboxPage() {
                 <div className="min-w-0"><div className="font-serif text-2xl">{m.subject}</div><div className="mt-1 text-xs text-muted">From {m.from} · {m.time}</div></div>
                 <button onClick={() => { readMail(m.id, true); toast('Marked unread') }} className="cream-btn rounded-lg px-3 py-1.5 text-xs">Mark unread</button>
               </div>
-              <p className="mt-5 font-hand text-[22px] leading-8 text-ink/85">Hi Mr Bobo,<br /><br />{m.preview} Let me know what works for you.<br /><br />Best,<br />{m.from.split(' ')[0]}</p>
+              <p className="mt-5 font-hand text-[22px] leading-8 text-ink/85">Hi Shaan,<br /><br />{m.preview} Let me know what works for you.<br /><br />Best,<br />{m.from.split(' ')[0]}</p>
               {(m.replies || []).map((r, i) => (
                 <div key={i} className="ml-auto mt-4 max-w-[85%] rounded-2xl rounded-br-sm bg-forest-500/15 px-4 py-2.5">
                   <div className="whitespace-pre-wrap text-sm">{r.text}</div>

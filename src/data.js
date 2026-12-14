@@ -27,19 +27,19 @@ export const companies = [
 ]
 
 export const deals = [
-  { id: 'd1', title: 'Treasury suite rollout', companyId: 'c1', value: 105400, stage: 'negotiation', owner: 'MB', close: d(6) },
+  { id: 'd1', title: 'Treasury suite rollout', companyId: 'c1', value: 105400, stage: 'negotiation', owner: 'SH', close: d(6) },
   { id: 'd2', title: 'Fleet tracking pilot', companyId: 'c2', value: 48200, stage: 'proposal', owner: 'JM', close: d(12) },
-  { id: 'd3', title: 'Warehouse automation', companyId: 'c3', value: 88600, stage: 'qualified', owner: 'MB', close: d(21) },
+  { id: 'd3', title: 'Warehouse automation', companyId: 'c3', value: 88600, stage: 'qualified', owner: 'SH', close: d(21) },
   { id: 'd4', title: 'Grid analytics renewal', companyId: 'c4', value: 61900, stage: 'won', owner: 'CH', close: d(-3) },
   { id: 'd5', title: 'Lab data platform', companyId: 'c5', value: 54100, stage: 'lead', owner: 'JM', close: d(30) },
-  { id: 'd6', title: 'Guest CRM upgrade', companyId: 'c6', value: 36800, stage: 'proposal', owner: 'MB', close: d(9) },
+  { id: 'd6', title: 'Guest CRM upgrade', companyId: 'c6', value: 36800, stage: 'proposal', owner: 'SH', close: d(9) },
   { id: 'd7', title: 'Patient portal', companyId: 'c7', value: 72300, stage: 'lead', owner: 'CH', close: d(35) },
-  { id: 'd8', title: 'POS integration', companyId: 'c8', value: 29400, stage: 'qualified', owner: 'MB', close: d(18) },
-  { id: 'd9', title: 'Route optimiser', companyId: 'c9', value: 18900, stage: 'won', owner: 'MB', close: d(-8) },
+  { id: 'd8', title: 'POS integration', companyId: 'c8', value: 29400, stage: 'qualified', owner: 'SH', close: d(18) },
+  { id: 'd9', title: 'Route optimiser', companyId: 'c9', value: 18900, stage: 'won', owner: 'SH', close: d(-8) },
   { id: 'd10', title: 'Brand portal', companyId: 'c10', value: 12500, stage: 'lead', owner: 'JM', close: d(26) },
   { id: 'd11', title: 'Campus licences', companyId: 'c11', value: 24700, stage: 'negotiation', owner: 'CH', close: d(4) },
-  { id: 'd12', title: 'BI seat expansion', companyId: 'c12', value: 46300, stage: 'won', owner: 'MB', close: d(-12) },
-  { id: 'd13', title: 'Cold-chain sensors', companyId: 'c2', value: 39800, stage: 'lead', owner: 'MB', close: d(40) },
+  { id: 'd12', title: 'BI seat expansion', companyId: 'c12', value: 46300, stage: 'won', owner: 'SH', close: d(-12) },
+  { id: 'd13', title: 'Cold-chain sensors', companyId: 'c2', value: 39800, stage: 'lead', owner: 'SH', close: d(40) },
 ]
 
 export const tasks = [

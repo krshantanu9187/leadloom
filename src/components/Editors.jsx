@@ -5,14 +5,14 @@ import { STAGES, isoLocal } from '../data'
 import { useUI, copyText } from '../ui'
 import { Modal, Field, inputCls, Avatar } from './ui'
 
-const OWNERS = [['MB', 'Mr Bobo'], ['JM', 'Julian'], ['CH', 'Caleb']]
+const OWNERS = [['SH', 'Shaan'], ['JM', 'Julian'], ['CH', 'Caleb']]
 
 /** Create or edit a deal. `target` = { id } to edit, { preset } to create. */
 export function DealModal({ target, onClose }) {
   const { deals, companies, addDeal, updateDeal, removeDeal } = useStore()
   const { toast } = useUI()
   const editing = target?.id ? deals.find((d) => d.id === target.id) : null
-  const blank = () => ({ title: '', companyId: companies[0]?.id || '', value: '', stage: 'lead', owner: 'MB',
+  const blank = () => ({ title: '', companyId: companies[0]?.id || '', value: '', stage: 'lead', owner: 'SH',
     close: isoLocal(new Date(Date.now() + 14 * 864e5)), ...(target?.preset || {}) })
   const [f, setF] = useState(blank)
   const [confirm, setConfirm] = useState(false)

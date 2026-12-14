@@ -10,7 +10,11 @@ const fresh = () => ({
 })
 
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.deals) return s } catch { /* ignore */ }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY))
+    // older saves used 'MB' (Mr Bobo) as the owner code; it is now 'SH' (Shaan)
+    if (s && s.deals) return { ...s, deals: s.deals.map((d) => (d.owner === 'MB' ? { ...d, owner: 'SH' } : d)) }
+  } catch { /* ignore */ }
   return fresh()
 }
 
@@ -24,7 +28,7 @@ export function StoreProvider({ children }) {
     const patch = (k, fn) => setState((s) => ({ ...s, [k]: fn(s[k]) }))
     return {
       moveDeal: (id, stage) => patch('deals', (ds) => ds.map((x) => (x.id === id ? { ...x, stage } : x))),
-      addDeal: (deal) => patch('deals', (ds) => [{ id: uid('d'), owner: 'MB', stage: 'lead', ...deal }, ...ds]),
+      addDeal: (deal) => patch('deals', (ds) => [{ id: uid('d'), owner: 'SH', stage: 'lead', ...deal }, ...ds]),
       removeDeal: (id) => patch('deals', (ds) => ds.filter((x) => x.id !== id)),
       addTask: (task) => patch('tasks', (ts) => [{ id: uid('t'), done: false, priority: 'med', companyId: null, ...task }, ...ts]),
       toggleTask: (id) => patch('tasks', (ts) => ts.map((x) => (x.id === id ? { ...x, done: !x.done } : x))),
