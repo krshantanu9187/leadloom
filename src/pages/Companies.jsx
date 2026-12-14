@@ -148,7 +148,7 @@ export default function Companies() {
 
       <Modal open={modal} onClose={() => setModal(false)} title="New company">
         <form onSubmit={save}>
-          <Field label="Name"><input required className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Acme Corp" /></Field>
+          <Field label="Name"><input autoFocus required className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Acme Corp" /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Industry"><input className={inputCls} value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} placeholder="Software" /></Field>
             <Field label="City"><input className={inputCls} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Gurugram, HR" /></Field>

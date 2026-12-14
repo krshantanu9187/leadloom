@@ -27,7 +27,7 @@ export function DealModal({ target, onClose }) {
   return (
     <Modal open={!!target} onClose={onClose} title={editing ? 'Edit deal' : 'New deal'}>
       <form onSubmit={save}>
-        <Field label="Deal name"><input className={inputCls} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Annual licence" required /></Field>
+        <Field label="Deal name"><input autoFocus={!editing} className={inputCls} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Annual licence" required /></Field>
         <Field label="Company">
           <select className={inputCls} value={f.companyId} onChange={(e) => setF({ ...f, companyId: e.target.value })}>
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

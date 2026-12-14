@@ -104,7 +104,7 @@ export function ContactsPage() {
       {list.length === 0 && <p className="mt-10 text-center font-hand text-2xl text-muted">No one by that name.</p>}
       <Modal open={open} onClose={() => setOpen(false)} title="New contact">
         <form onSubmit={save}>
-          <Field label="Name"><input required className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Neha Verma" /></Field>
+          <Field label="Name"><input autoFocus required className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Neha Verma" /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Role"><input className={inputCls} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} placeholder="Head of Ops" /></Field>
             <Field label="Company"><select className={inputCls} value={f.companyId} onChange={(e) => setF({ ...f, companyId: e.target.value })}>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
