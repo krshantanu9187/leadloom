@@ -44,10 +44,10 @@ export function StoreProvider({ children }) {
 export const useStore = () => useContext(Ctx)
 
 export const money = (n, short = true) => {
-  if (!short) return '$' + Math.round(n).toLocaleString('en-US')
-  if (n >= 1e6) return '$' + (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'
-  if (n >= 1e3) return '$' + (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k'
-  return '$' + n
+  if (!short) return '₹' + Math.round(n).toLocaleString('en-IN')
+  if (n >= 1e6) return '₹' + (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'
+  if (n >= 1e3) return '₹' + (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k'
+  return '₹' + n
 }
 
 export const today = () => seed.isoLocal(new Date())

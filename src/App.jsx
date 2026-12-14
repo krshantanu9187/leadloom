@@ -30,7 +30,7 @@ function NewDeal({ open, onClose }) {
         <Field label="Deal name"><input autoFocus className={inputCls} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Annual licence" /></Field>
         <Field label="Company"><select className={inputCls} value={f.companyId} onChange={(e) => setF({ ...f, companyId: e.target.value })}>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
         <div className="grid grid-cols-3 gap-3">
-          <Field label="Value ($)"><input type="number" className={inputCls} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} placeholder="25000" /></Field>
+          <Field label="Value (₹)"><input type="number" className={inputCls} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} placeholder="25000" /></Field>
           <Field label="Stage"><select className={inputCls} value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })}>{STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
           <Field label="Close date"><input type="date" className={inputCls} value={f.close} onChange={(e) => setF({ ...f, close: e.target.value })} /></Field>
         </div>

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { DollarSign, Briefcase, TrendingUp, Activity, ArrowUpRight } from 'lucide-react'
+import { IndianRupee, Briefcase, TrendingUp, Activity, ArrowUpRight } from 'lucide-react'
 import { useStore, money, dayDiff } from '../store'
 import { revenue, QUOTA, STAGES } from '../data'
 import { Paper, StatCard, PageTitle } from '../components/ui'
@@ -109,7 +109,7 @@ export default function Dashboard({ setPage }) {
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard icon={DollarSign} label="Revenue won" value={money(wonV)} trend={12.4} sub="vs last quarter" delay={.1}><Spark seed={1} /></StatCard>
+        <StatCard icon={IndianRupee} label="Revenue won" value={money(wonV)} trend={12.4} sub="vs last quarter" delay={.1}><Spark seed={1} /></StatCard>
         <StatCard icon={Briefcase} label="Open pipeline" value={money(openV)} trend={8.1} sub={`${open.length} deals`} delay={.15}><Spark seed={2} /></StatCard>
         <StatCard icon={TrendingUp} label="Win rate" value={winRate + '%'} trend={3.2} sub="last 90 days" delay={.2}><Spark seed={3} /></StatCard>
         <StatCard icon={Activity} label="Avg deal size" value={money(deals.reduce((a, d) => a + d.value, 0) / deals.length)} trend={-1.8} sub="per account" delay={.25}><Spark seed={4} /></StatCard>

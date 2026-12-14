@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Building2, DollarSign, Activity, TriangleAlert, Search, Folder, BookOpen, Download, Plus } from 'lucide-react'
+import { Building2, IndianRupee, Activity, TriangleAlert, Search, Folder, BookOpen, Download, Plus } from 'lucide-react'
 import { useStore, money } from '../store'
 import { StatCard, PageTitle, Modal, Field, inputCls } from '../components/ui'
 
@@ -63,7 +63,7 @@ export default function Companies() {
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard icon={Building2} label="Accounts" value={companies.length} sub={`${companies.filter((c) => c.tier === 'Enterprise').length} enterprise`} />
-        <StatCard icon={DollarSign} label="Annual revenue" value={money(totalRev)} trend={12.4} sub="vs last year" />
+        <StatCard icon={IndianRupee} label="Annual revenue" value={money(totalRev)} trend={12.4} sub="vs last year" />
         <StatCard icon={Activity} label="Average health" value={avgHealth} sub="in good shape" />
         <StatCard icon={TriangleAlert} label="At risk" value={atRisk} sub="health under 50" />
       </div>
@@ -149,7 +149,7 @@ export default function Companies() {
             <Field label="Industry"><input className={inputCls} value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} placeholder="Software" /></Field>
             <Field label="City"><input className={inputCls} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Gurugram, HR" /></Field>
             <Field label="Tier"><select className={inputCls} value={form.tier} onChange={(e) => setForm({ ...form, tier: e.target.value })}>{TIERS.slice(1).map((t) => <option key={t}>{t}</option>)}</select></Field>
-            <Field label="Annual revenue ($)"><input type="number" className={inputCls} value={form.revenue} onChange={(e) => setForm({ ...form, revenue: e.target.value })} placeholder="120000" /></Field>
+            <Field label="Annual revenue (₹)"><input type="number" className={inputCls} value={form.revenue} onChange={(e) => setForm({ ...form, revenue: e.target.value })} placeholder="120000" /></Field>
           </div>
           <button className="forest-btn mt-2 w-full rounded-xl py-2.5 text-sm font-medium text-white">Add company file</button>
         </form>
