@@ -71,11 +71,14 @@ export default function Tasks() {
             <span className="h-2 w-2 rounded-full bg-[#2A1A10] shadow-inner" />Kernel · Legal ruled · No. 12<span className="h-2 w-2 rounded-full bg-[#2A1A10] shadow-inner" />
           </div>
           <div className="legal-pad min-h-[560px] rounded-b-[6px] pb-8 pl-[68px] pr-5 pt-2">
-            <form onSubmit={submit} className="flex h-[34px] items-center gap-2">
-              <Plus size={16} className="-ml-9 mr-3 text-[#B04A3C]" />
-              <input value={text} onChange={(e) => setText(e.target.value)} data-task-input
-                placeholder="Jot down a task and press Enter…  (try “Call Noah tomorrow”)"
-                className="w-full bg-transparent font-hand text-[22px] text-ink outline-none placeholder:text-ink/40" />
+            <form onSubmit={submit} className="-ml-12 flex h-[68px] items-center gap-2">
+              <label htmlFor="new-task" className="grid h-11 w-9 shrink-0 cursor-text place-items-center text-[#B04A3C]"><Plus size={18} /></label>
+              <input id="new-task" value={text} onChange={(e) => setText(e.target.value)} data-task-input
+                type="text" enterKeyHint="done" autoComplete="off"
+                placeholder="Write a task… e.g. Call Noah tomorrow"
+                className="h-11 min-w-0 flex-1 rounded-lg border-2 border-dashed border-[#B9A26A] bg-white/55 px-3 font-hand text-[22px] text-ink caret-[#B04A3C] outline-none placeholder:text-ink/45 focus:border-solid focus:border-[#B04A3C] focus:bg-white/80" />
+              <button type="submit" disabled={!text.trim()}
+                className="forest-btn h-11 shrink-0 rounded-lg px-4 text-sm font-semibold text-white disabled:opacity-50">Add</button>
             </form>
             {GROUPS.map((g) => {
               const items = tasks.filter(g.test)
