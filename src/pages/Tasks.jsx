@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUI } from '../ui'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Plus, X } from 'lucide-react'
 import { useStore, dayDiff, fmtDate } from '../store'
@@ -40,15 +41,20 @@ function Ring({ pct }) {
 }
 
 export default function Tasks() {
-  const { tasks, contacts, company, addTask, toggleTask, cyclePriority, removeTask } = useStore()
+  const { tasks, contacts, company, addTask, toggleTask, cyclePriority, removeTask, updateTask } = useStore()
+  const { toast, openCompany } = useUI()
+  const [edit, setEdit] = useState(null) // { id, text }
+  const saveEdit = () => { if (edit && edit.text.trim()) updateTask(edit.id, { text: edit.text.trim() }); setEdit(null) }
   const [text, setText] = useState('')
   const [pri, setPri] = useState('med')
 
   const submit = (e) => {
     e.preventDefault()
     const t = text.trim(); if (!t) return
-    addTask({ text: t.replace(/\b(tomorrow|next week|on \w+day)\b/i, '').trim(), due: parseDue(t), priority: pri })
-    setText('')
+    const clean = t.replace(/\b(on\s+|by\s+)?(tomorrow|today|next week|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i, '').replace(/\s{2,}/g, ' ').trim() || t
+    const due = parseDue(t)
+    addTask({ text: clean, due, priority: pri })
+    setText(''); toast(`Task added · due ${fmtDate(due)}`)
   }
   const done = tasks.filter((t) => t.done).length
   const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0
@@ -95,11 +101,22 @@ export default function Tasks() {
                         <button onClick={() => toggleTask(t.id)} className={`-ml-10 mr-1 grid h-[18px] w-[18px] shrink-0 place-items-center rounded border-2 ${t.done ? 'border-forest-500 bg-forest-500 text-white' : 'border-[#8B7B6B] bg-white/40'}`}>
                           {t.done && <motion.svg initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} viewBox="0 0 12 12" className="h-3 w-3"><motion.path d="M2 6l3 3 5-6" fill="none" stroke="currentColor" strokeWidth="2" /></motion.svg>}
                         </button>
-                        <span className={`min-w-0 flex-1 truncate font-hand text-[21px] leading-none ${t.done ? 'text-ink/40 line-through decoration-2' : 'text-ink'}`}>{t.text}</span>
-                        {t.companyId && <span className="hidden truncate rounded-full bg-white/50 px-2 py-0.5 text-[10px] text-muted md:inline">{company(t.companyId)?.name}</span>}
-                        <span className="hidden text-[10px] text-muted sm:inline">{fmtDate(t.due)}</span>
+                        {edit?.id === t.id ? (
+                          <input autoFocus value={edit.text} onChange={(e) => setEdit({ ...edit, text: e.target.value })} onBlur={saveEdit}
+                            onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') setEdit(null) }} enterKeyHint="done"
+                            className="h-8 min-w-0 flex-1 rounded border-b-2 border-[#B04A3C] bg-white/60 px-1 font-hand text-[21px] outline-none" />
+                        ) : (
+                          <button onClick={() => setEdit({ id: t.id, text: t.text })} title="Tap to edit"
+                            className={`min-w-0 flex-1 truncate text-left font-hand text-[21px] leading-none ${t.done ? 'text-ink/40 line-through decoration-2' : 'text-ink'}`}>{t.text}</button>
+                        )}
+                        {t.companyId && <button onClick={() => openCompany(t.companyId)} className="hidden truncate rounded-full bg-white/50 px-2 py-0.5 text-[10px] text-muted hover:bg-white md:inline">{company(t.companyId)?.name}</button>}
+                        <label className="relative hidden cursor-pointer text-[10px] text-muted hover:text-ink sm:inline" title="Change due date">
+                          {fmtDate(t.due)}
+                          <input type="date" value={t.due} onChange={(e) => e.target.value && updateTask(t.id, { due: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" />
+                        </label>
                         <Priority p={t.priority} onClick={() => cyclePriority(t.id)} />
-                        <button onClick={() => removeTask(t.id)} className="opacity-0 transition group-hover:opacity-100"><X size={13} className="text-muted" /></button>
+                        <button onClick={() => { removeTask(t.id); toast('Task deleted') }} aria-label="Delete task"
+                          className="grid h-8 w-6 shrink-0 place-items-center transition [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"><X size={14} className="text-muted" /></button>
                       </motion.div>
                     ))}
                   </AnimatePresence>
@@ -118,14 +135,14 @@ export default function Tasks() {
               ))}
             </div>
           </Paper>
-          <motion.div initial={{ rotate: 0 }} animate={{ rotate: 1.5 }} className="sticky rounded-sm bg-[#CFE0F2] p-4"
+          <motion.div initial={{ rotate: 0 }} animate={{ rotate: 1.5 }} className="note-shadow rounded-sm bg-[#CFE0F2] p-4"
             style={{ backgroundImage: 'repeating-linear-gradient(180deg, transparent 0 25px, rgba(60,90,140,.25) 25px 26px)' }}>
             <div className="font-hand text-[24px] font-bold text-ink">Next calls</div>
             {contacts.slice(0, 4).map((c, i) => (
               <div key={c.id} className="font-hand text-[19px] leading-[26px] text-ink/85">{i + 1}. {c.name} <span className="text-[15px] text-ink/50">— {c.last}</span></div>
             ))}
           </motion.div>
-          <motion.div initial={{ rotate: 0 }} animate={{ rotate: -1.2 }} className="sticky rounded-sm bg-[#F7CFC6] p-4">
+          <motion.div initial={{ rotate: 0 }} animate={{ rotate: -1.2 }} className="note-shadow rounded-sm bg-[#F7CFC6] p-4">
             <div className="font-hand text-[24px] font-bold text-ink">Emails owed</div>
             <div className="font-hand text-[19px] leading-[26px] text-ink/85">1. Redlines → Julian<br />2. Pilot scope → Priya<br />3. Pricing tiers → Noah</div>
           </motion.div>

@@ -31,8 +31,22 @@ export function StoreProvider({ children }) {
       cyclePriority: (id) => patch('tasks', (ts) => ts.map((x) => (x.id === id
         ? { ...x, priority: { low: 'med', med: 'high', high: 'low' }[x.priority] } : x))),
       removeTask: (id) => patch('tasks', (ts) => ts.filter((x) => x.id !== id)),
-      addCompany: (c) => patch('companies', (cs) => [...cs, { id: uid('c'), health: 70, revenue: 0, ...c }]),
-      readMail: (id) => patch('inbox', (ms) => ms.map((m) => (m.id === id ? { ...m, unread: false } : m))),
+      updateDeal: (id, p) => patch('deals', (ds) => ds.map((x) => (x.id === id ? { ...x, ...p } : x))),
+      updateTask: (id, p) => patch('tasks', (ts) => ts.map((x) => (x.id === id ? { ...x, ...p } : x))),
+      addCompany: (c) => { const id = uid('c'); patch('companies', (cs) => [...cs, { id, health: 70, revenue: 0, ...c }]); return id },
+      updateCompany: (id, p) => patch('companies', (cs) => cs.map((x) => (x.id === id ? { ...x, ...p } : x))),
+      removeCompany: (id) => setState((s) => ({
+        ...s,
+        companies: s.companies.filter((c) => c.id !== id),
+        deals: s.deals.filter((d) => d.companyId !== id),
+        contacts: s.contacts.filter((p) => p.companyId !== id),
+        tasks: s.tasks.map((t) => (t.companyId === id ? { ...t, companyId: null } : t)),
+      })),
+      addContact: (p) => patch('contacts', (cs) => [{ id: uid('p'), last: 'Just now', ...p }, ...cs]),
+      removeContact: (id) => patch('contacts', (cs) => cs.filter((x) => x.id !== id)),
+      readMail: (id, unread = false) => patch('inbox', (ms) => ms.map((m) => (m.id === id ? { ...m, unread } : m))),
+      replyMail: (id, text) => patch('inbox', (ms) => ms.map((m) => (m.id === id
+        ? { ...m, unread: false, replies: [...(m.replies || []), { text, time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }] } : m))),
       reset: () => setState(fresh()),
     }
   }, [])

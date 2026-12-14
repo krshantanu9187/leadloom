@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, IndianRupee, Activity, TriangleAlert, Search, Folder, BookOpen, Download, Plus } from 'lucide-react'
 import { useStore, money } from '../store'
 import { StatCard, PageTitle, Modal, Field, inputCls } from '../components/ui'
+import { useUI } from '../ui'
 
 const TIERS = ['All', 'Enterprise', 'Growth', 'Starter']
 const healthColor = (h) => (h >= 75 ? '#3A6B52' : h >= 55 ? '#D4A548' : '#B5452F')
@@ -26,6 +27,7 @@ async function exportCSV(rows, deals) {
 
 export default function Companies() {
   const { companies, deals, addCompany } = useStore()
+  const { openCompany, toast } = useUI()
   const [q, setQ] = useState('')
   const [tier, setTier] = useState('All')
   const [ind, setInd] = useState('All industries')
@@ -45,8 +47,9 @@ export default function Companies() {
 
   const save = (e) => {
     e.preventDefault(); if (!form.name.trim()) return
-    addCompany({ ...form, revenue: Number(form.revenue) || 0, industry: form.industry || 'Other', city: form.city || '—' })
-    setForm({ name: '', industry: '', city: '', tier: 'Growth', revenue: '' }); setModal(false)
+    addCompany({ ...form, name: form.name.trim(), revenue: Number(form.revenue) || 0, industry: form.industry || 'Other', city: form.city || '—' })
+    setForm({ name: '', industry: '', city: '', tier: 'Growth', revenue: '' }); setModal(false); setTier('All'); setInd('All industries'); setQ('')
+    toast('Company added')
   }
 
   return (
@@ -57,7 +60,7 @@ export default function Companies() {
             <button onClick={() => setView('folders')} className={`flex items-center gap-1 rounded-lg px-2.5 py-1 ${view === 'folders' ? 'cream-btn font-semibold' : 'text-muted'}`}><Folder size={12} /> Folders</button>
             <button onClick={() => setView('ledger')} className={`flex items-center gap-1 rounded-lg px-2.5 py-1 ${view === 'ledger' ? 'cream-btn font-semibold' : 'text-muted'}`}><BookOpen size={12} /> Ledger</button>
           </div>
-          <button onClick={() => exportCSV(rows, deals)} className="cream-btn flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium"><Download size={13} /> Export</button>
+          <button onClick={async () => { await exportCSV(rows, deals); toast('CSV exported') }} className="cream-btn flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium"><Download size={13} /> Export</button>
           <button onClick={() => setModal(true)} className="forest-btn flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-white"><Plus size={15} /> New company</button>
         </>} />
 
@@ -93,7 +96,8 @@ export default function Companies() {
               const od = openDeals(c.id)
               return (
                 <motion.div key={c.id} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0, transition: { delay: i * .03 } }} exit={{ opacity: 0, scale: .95 }}
-                  whileHover={{ y: -5 }} className="relative pt-4">
+                  whileHover={{ y: -5 }} whileTap={{ scale: .98 }} onClick={() => openCompany(c.id)} role="button" tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && openCompany(c.id)} className="relative cursor-pointer pt-4">
                   <span className="manila absolute left-3 top-0 rounded-t-md border-b-0 px-3 pb-2 pt-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#7A5A22]">{c.tier}</span>
                   <div className="manila relative rounded-xl rounded-tl-none p-4">
                     <div className="flex items-center gap-3">
@@ -127,7 +131,7 @@ export default function Companies() {
             </tr></thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} className="border-b border-dashed border-[#E3D7C4] last:border-0 hover:bg-gold-300/10">
+                <tr key={c.id} onClick={() => openCompany(c.id)} className="cursor-pointer border-b border-dashed border-[#E3D7C4] last:border-0 hover:bg-gold-300/10">
                   <td className="px-4 py-2.5 font-serif">{c.name}<div className="font-sans text-[11px] text-muted">{c.city}</div></td>
                   <td className="px-4">{c.industry}</td>
                   <td className="px-4"><span className="rounded-full bg-[#EFE6D6] px-2 py-0.5 text-[11px]">{c.tier}</span></td>
@@ -144,12 +148,12 @@ export default function Companies() {
 
       <Modal open={modal} onClose={() => setModal(false)} title="New company">
         <form onSubmit={save}>
-          <Field label="Name"><input autoFocus className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Acme Corp" /></Field>
+          <Field label="Name"><input required className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Acme Corp" /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Industry"><input className={inputCls} value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} placeholder="Software" /></Field>
             <Field label="City"><input className={inputCls} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Gurugram, HR" /></Field>
             <Field label="Tier"><select className={inputCls} value={form.tier} onChange={(e) => setForm({ ...form, tier: e.target.value })}>{TIERS.slice(1).map((t) => <option key={t}>{t}</option>)}</select></Field>
-            <Field label="Annual revenue (₹)"><input type="number" className={inputCls} value={form.revenue} onChange={(e) => setForm({ ...form, revenue: e.target.value })} placeholder="120000" /></Field>
+            <Field label="Annual revenue (₹)"><input type="number" inputMode="numeric" className={inputCls} value={form.revenue} onChange={(e) => setForm({ ...form, revenue: e.target.value })} placeholder="120000" /></Field>
           </div>
           <button className="forest-btn mt-2 w-full rounded-xl py-2.5 text-sm font-medium text-white">Add company file</button>
         </form>

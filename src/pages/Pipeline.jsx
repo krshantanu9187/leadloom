@@ -1,23 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Plus, Briefcase, Scale, CalendarClock, Trophy, Trash2 } from 'lucide-react'
+import { Plus, Briefcase, Scale, CalendarClock, Trophy } from 'lucide-react'
+import { useUI } from '../ui'
 import { useStore, money, dayDiff } from '../store'
 import { STAGES } from '../data'
 import { StatCard, PageTitle } from '../components/ui'
 
 const PROB = { lead: .1, qualified: .3, proposal: .5, negotiation: .75, won: 1 }
-const OWNERS = { MB: 'Bobo', JM: 'Julian', CH: 'Caleb' }
+const OWNERS = { MB: 'Mr Bobo', JM: 'Julian', CH: 'Caleb' }
 
-function DealCard({ d, company, onDown, ghost, dragging, onDelete }) {
+function DealCard({ d, company, onDown, onTap, ghost, dragging, pressing }) {
   const dd = dayDiff(d.close)
   return (
-    <div onPointerDown={onDown} data-deal={d.id}
-      className={`paper group relative cursor-grab touch-none select-none rounded-lg p-3 pt-4 active:cursor-grabbing ${ghost ? 'rotate-[3deg] shadow-2xl' : ''} ${dragging ? 'opacity-30' : ''}`}>
+    <div onPointerDown={onDown} onClick={onTap} data-deal={d.id} onContextMenu={(e) => e.preventDefault()}
+      style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+      className={`paper group relative cursor-grab select-none rounded-lg p-3 pt-4 transition-transform active:cursor-grabbing ${ghost ? 'rotate-[3deg] shadow-2xl' : ''} ${dragging ? 'opacity-30' : ''} ${pressing ? 'scale-[1.04]' : ''}`}>
       <span className="absolute left-1/2 top-1 h-3 w-3 -translate-x-1/2 rounded-full bg-gradient-to-br from-[#E86D5A] to-[#9C2F1E] shadow-[0_2px_2px_rgba(0,0,0,.35)]" />
-      {!ghost && onDelete && (
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={onDelete} title="Remove deal"
-          className="absolute right-1.5 top-1.5 hidden rounded p-1 text-muted hover:text-brick group-hover:block"><Trash2 size={12} /></button>
-      )}
       <div className="text-[13px] font-semibold leading-tight text-ink">{d.title}</div>
       <div className="mt-0.5 truncate text-[11px] text-muted">{company?.name}</div>
       <div className="mt-2.5 flex items-end justify-between">
@@ -35,10 +33,14 @@ function DealCard({ d, company, onDown, ghost, dragging, onDelete }) {
 }
 
 export default function Pipeline({ openNewDeal }) {
-  const { deals, company, moveDeal, removeDeal } = useStore()
+  const { deals, company, moveDeal } = useStore()
+  const { openDeal, toast } = useUI()
   const [owner, setOwner] = useState('all')
   const [drag, setDrag] = useState(null)
   const [over, setOver] = useState(null)
+  const [pressing, setPressing] = useState(null)
+  const press = useRef(null)
+  const justDragged = useRef(false)
 
   const list = deals.filter((d) => owner === 'all' || d.owner === owner)
   const open = list.filter((d) => d.stage !== 'won')
@@ -47,29 +49,53 @@ export default function Pipeline({ openNewDeal }) {
   const month = open.filter((d) => dayDiff(d.close) <= 30)
   const wonV = list.filter((d) => d.stage === 'won').reduce((a, d) => a + d.value, 0)
 
+  // Active drag: follow the pointer, block page scrolling (touch), drop on the stage under the finger.
   useEffect(() => {
     if (!drag) return
     const stageAt = (x, y) => document.elementFromPoint(x, y)?.closest('[data-stage]')?.dataset.stage
     const move = (e) => { setDrag((s) => s && { ...s, x: e.clientX, y: e.clientY }); setOver(stageAt(e.clientX, e.clientY) || null) }
     const up = (e) => {
       const st = stageAt(e.clientX, e.clientY)
-      if (st) moveDeal(drag.id, st)
+      const d = deals.find((x) => x.id === drag.id)
+      if (st && d && st !== d.stage) { moveDeal(drag.id, st); toast(`Moved to ${STAGES.find((s) => s.id === st).label}`) }
       setDrag(null); setOver(null)
+      setTimeout(() => { justDragged.current = false }, 300)
     }
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
-    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+    const block = (e) => e.preventDefault()
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up)
+    window.addEventListener('touchmove', block, { passive: false })
+    return () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up)
+      window.removeEventListener('touchmove', block)
+    }
   }, [drag?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Pointer down on a card: tap = open editor; mouse-move > 5px = drag; touch long-press (350ms) = drag.
   const start = (d) => (e) => {
     if (e.button !== 0) return
-    const r = e.currentTarget.getBoundingClientRect()
-    setDrag({ id: d.id, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width })
+    const el = e.currentTarget, r = el.getBoundingClientRect(), touch = e.pointerType !== 'mouse'
+    const p = { id: d.id, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, done: false }
+    press.current = p
+    const begin = () => { if (p.done) return; p.done = true; justDragged.current = true; cleanup(); setPressing(null); setDrag({ id: p.id, x: p.x, y: p.y, ox: p.ox, oy: p.oy, w: p.w }); try { navigator.vibrate?.(15) } catch { /* ignore */ } }
+    const timer = touch ? setTimeout(begin, 350) : null
+    if (touch) setPressing(d.id)
+    const mv = (ev) => {
+      p.x = ev.clientX; p.y = ev.clientY
+      const dist = Math.hypot(ev.clientX - p.sx, ev.clientY - p.sy)
+      if (!touch && dist > 5) begin()
+      if (touch && dist > 10 && !p.done) { p.done = true; cleanup(); setPressing(null) } // finger is scrolling
+    }
+    // a plain tap ends here; the editor opens from the card's click event (see DealCard onClick)
+    const upFn = () => { if (!p.done) { p.done = true; cleanup(); setPressing(null) } }
+    const cancel = () => { if (!p.done) { p.done = true; cleanup(); setPressing(null) } }
+    function cleanup() { clearTimeout(timer); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', upFn); window.removeEventListener('pointercancel', cancel) }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', upFn); window.addEventListener('pointercancel', cancel)
   }
   const dragged = drag && deals.find((d) => d.id === drag.id)
 
   return (
     <div>
-      <PageTitle title="Sales" accent="pipeline" sub={`${open.length} open deals · ${money(openV)} · drag cards between stages`}
+      <PageTitle title="Sales" accent="pipeline" sub={`${open.length} open deals · ${money(openV)} · tap a card to edit, drag (long-press on phone) to move`}
         right={<>
           <div className="inset-field flex rounded-xl p-1 text-xs">
             {['all', 'MB', 'JM', 'CH'].map((o) => (
@@ -101,10 +127,12 @@ export default function Pipeline({ openNewDeal }) {
                     <span className="text-[10px] text-muted">{items.length} · {money(items.reduce((a, d) => a + d.value, 0))}</span>
                   </div>
                   <div className="space-y-3">
+                    {items.length === 0 && <div className="grid h-24 place-items-center rounded-lg border-2 border-dashed border-white/50 font-hand text-xl text-white/80">Drop deals here</div>}
                     <AnimatePresence>
                       {items.map((d) => (
                         <motion.div key={d.id} layout initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .9 }}>
-                          <DealCard d={d} company={company(d.companyId)} onDown={start(d)} dragging={drag?.id === d.id} onDelete={() => removeDeal(d.id)} />
+                          <DealCard d={d} company={company(d.companyId)} onDown={start(d)} dragging={drag?.id === d.id} pressing={pressing === d.id}
+                            onTap={() => { if (!justDragged.current) openDeal(d.id) }} />
                         </motion.div>
                       ))}
                     </AnimatePresence>

@@ -3,6 +3,7 @@ import { IndianRupee, Briefcase, TrendingUp, Activity, ArrowUpRight } from 'luci
 import { useStore, money, dayDiff } from '../store'
 import { revenue, QUOTA, STAGES } from '../data'
 import { Paper, StatCard, PageTitle } from '../components/ui'
+import { useUI } from '../ui'
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' }
 const NOTE = ['#FBE58C', '#CFE6B8', '#F7C9C0', '#C9DDF0']
@@ -74,6 +75,7 @@ function Gauge({ pct }) {
 
 export default function Dashboard({ setPage }) {
   const { deals, tasks, company } = useStore()
+  const { openDeal } = useUI()
   const open = deals.filter((d) => d.stage !== 'won')
   const won = deals.filter((d) => d.stage === 'won')
   const wonV = won.reduce((a, d) => a + d.value, 0)
@@ -100,7 +102,7 @@ export default function Dashboard({ setPage }) {
           <motion.button key={i} onClick={() => setPage(n.go)}
             initial={{ opacity: 0, y: -20, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: [-1.5, 1, -0.6, 1.4][i] }}
             whileHover={{ rotate: 0, y: -4, scale: 1.02 }} transition={{ delay: i * .08, type: 'spring', stiffness: 200, damping: 16 }}
-            style={{ background: NOTE[i] }} className="sticky relative rounded-sm p-4 pt-5 text-left">
+            style={{ background: NOTE[i] }} className="note-shadow relative rounded-sm p-4 pt-5 text-left">
             <span className="absolute left-1/2 top-0 h-3 w-14 -translate-x-1/2 -translate-y-1/2 rotate-[-3deg] bg-white/50 shadow-sm" />
             <div className="font-hand text-[22px] leading-6 text-ink">{n.t}</div>
             <div className="mt-1 font-hand text-[17px] leading-5 text-ink/75">{n.b}</div>
@@ -146,7 +148,7 @@ export default function Dashboard({ setPage }) {
           {closing.map((d) => {
             const st = STAGES.find((s) => s.id === d.stage)
             return (
-              <div key={d.id} className="flex items-center gap-3 border-b border-dashed border-[#DCCFBC] py-2.5 last:border-0">
+              <button key={d.id} onClick={() => openDeal(d.id)} className="flex w-full items-center gap-3 border-b border-dashed border-[#DCCFBC] py-2.5 text-left last:border-0 hover:bg-gold-300/10">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: st.color }} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium">{d.title}</div>
@@ -156,7 +158,7 @@ export default function Dashboard({ setPage }) {
                   <div className="font-serif">{money(d.value)}</div>
                   <div className="text-[10px] text-muted">{dayDiff(d.close) <= 0 ? 'today' : `in ${dayDiff(d.close)}d`}</div>
                 </div>
-              </div>
+              </button>
             )
           })}
         </Paper>
@@ -169,12 +171,12 @@ export default function Dashboard({ setPage }) {
             const v = deals.filter((d) => d.stage === s.id).reduce((a, d) => a + d.value, 0)
             const max = Math.max(...STAGES.map((x) => deals.filter((d) => d.stage === x.id).reduce((a, d) => a + d.value, 0)))
             return (
-              <div key={s.id} className="mb-3">
+              <button key={s.id} onClick={() => setPage('pipeline')} className="mb-3 block w-full text-left">
                 <div className="mb-1 flex justify-between text-xs"><span>{s.label}</span><span className="text-muted">{money(v)}</span></div>
                 <div className="inset-field h-2.5 overflow-hidden rounded-full">
                   <motion.div className="h-full rounded-full" style={{ background: s.color }} initial={{ width: 0 }} animate={{ width: (v / max) * 100 + '%' }} transition={{ duration: .9 }} />
                 </div>
-              </div>
+              </button>
             )
           })}
         </Paper>

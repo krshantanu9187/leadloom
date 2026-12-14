@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 
@@ -43,18 +44,24 @@ export const Priority = ({ p, onClick }) => (
   </button>
 )
 
-export function Modal({ open, onClose, title, children }) {
+export function Modal({ open, onClose, title, children, wide = false }) {
+  // Close only when the press both starts and ends on the backdrop. This ignores the "ghost" click
+  // a phone fires after the tap that opened the modal.
+  const down = useRef(false)
   return (
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-50 grid place-items-center bg-leather-800/40 p-4 backdrop-blur-[2px]"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
-          <motion.div onMouseDown={(e) => e.stopPropagation()}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          onPointerDown={(e) => { down.current = e.target === e.currentTarget }}
+          onClick={(e) => { if (down.current && e.target === e.currentTarget) onClose(); down.current = false }}
+          onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+          <motion.div
             initial={{ y: 30, scale: .96, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
-            className="paper w-full max-w-md rounded-2xl p-6">
+            className={`paper max-h-[88vh] w-full overflow-y-auto rounded-2xl p-5 sm:p-6 ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-serif text-2xl">{title}</h3>
-              <button onClick={onClose} className="cream-btn grid h-8 w-8 place-items-center rounded-full"><X size={14} /></button>
+              <h3 className="min-w-0 truncate font-serif text-2xl">{title}</h3>
+              <button onClick={onClose} aria-label="Close" className="cream-btn grid h-9 w-9 shrink-0 place-items-center rounded-full"><X size={15} /></button>
             </div>
             {children}
           </motion.div>

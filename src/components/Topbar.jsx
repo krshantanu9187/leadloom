@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Search, Bell, Plus, Menu, Building2, Kanban, User } from 'lucide-react'
+import { Search, Bell, Plus, Menu, Building2, Kanban, User, Settings, RotateCcw, Inbox, ChevronDown } from 'lucide-react'
+import { useUI } from '../ui'
 import { useStore, money } from '../store'
 import { Avatar } from './ui'
 
 export default function Topbar({ setPage, onMenu, onQuickAdd }) {
-  const { companies, deals, contacts, inbox, company } = useStore()
+  const { companies, deals, contacts, inbox, company, reset } = useStore()
+  const { openDeal, openCompany, toast } = useUI()
+  const [prof, setProf] = useState(false)
   const [q, setQ] = useState('')
   const [focus, setFocus] = useState(false)
   const [now, setNow] = useState(new Date())
@@ -20,11 +23,11 @@ export default function Topbar({ setPage, onMenu, onQuickAdd }) {
   const results = useMemo(() => {
     const s = q.trim().toLowerCase(); if (!s) return []
     return [
-      ...companies.filter((c) => c.name.toLowerCase().includes(s)).map((c) => ({ k: 'c' + c.id, icon: Building2, title: c.name, sub: c.industry + ' · ' + c.city, page: 'companies' })),
-      ...deals.filter((d) => d.title.toLowerCase().includes(s)).map((d) => ({ k: 'd' + d.id, icon: Kanban, title: d.title, sub: (company(d.companyId)?.name || '') + ' · ' + money(d.value), page: 'pipeline' })),
-      ...contacts.filter((p) => p.name.toLowerCase().includes(s)).map((p) => ({ k: 'p' + p.id, icon: User, title: p.name, sub: p.role, page: 'contacts' })),
+      ...companies.filter((c) => (c.name + ' ' + c.city + ' ' + c.industry).toLowerCase().includes(s)).map((c) => ({ k: 'c' + c.id, icon: Building2, title: c.name, sub: c.industry + ' · ' + c.city, run: () => openCompany(c.id) })),
+      ...deals.filter((d) => (d.title + ' ' + (company(d.companyId)?.name || '')).toLowerCase().includes(s)).map((d) => ({ k: 'd' + d.id, icon: Kanban, title: d.title, sub: (company(d.companyId)?.name || '') + ' · ' + money(d.value), run: () => openDeal(d.id) })),
+      ...contacts.filter((p) => (p.name + ' ' + p.role).toLowerCase().includes(s)).map((p) => ({ k: 'p' + p.id, icon: User, title: p.name, sub: p.role, run: () => setPage('contacts') })),
     ].slice(0, 7)
-  }, [q, companies, deals, contacts, company])
+  }, [q, companies, deals, contacts, company, openCompany, openDeal, setPage])
 
   const unread = inbox.some((m) => m.unread)
 
@@ -35,19 +38,21 @@ export default function Topbar({ setPage, onMenu, onQuickAdd }) {
         <div className="inset-field flex items-center gap-2 rounded-xl px-3 py-2">
           <Search size={14} className="text-muted" />
           <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)}
-            onBlur={() => setTimeout(() => setFocus(false), 150)}
+            onBlur={() => setTimeout(() => setFocus(false), 200)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) { results[0].run(); setQ(''); e.currentTarget.blur() } if (e.key === 'Escape') e.currentTarget.blur() }}
             placeholder="Find deals closing this week…" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted/80" />
           <kbd className="cream-btn hidden rounded-md px-1.5 text-[10px] text-muted sm:block">⌘K</kbd>
         </div>
         <AnimatePresence>
-          {focus && results.length > 0 && (
+          {focus && q.trim() && (
             <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
               className="paper absolute left-0 right-0 top-12 overflow-hidden rounded-xl py-1">
+              {results.length === 0 && <li className="px-3 py-3 text-sm text-muted">No matches for “{q.trim()}”</li>}
               {results.map((r) => (
                 <li key={r.k}>
-                  <button onMouseDown={() => { setPage(r.page); setQ('') }} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-gold-300/25">
+                  <button onMouseDown={(e) => e.preventDefault()} onClick={() => { r.run(); setQ(''); setFocus(false) }} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-gold-300/25">
                     <r.icon size={14} className="text-muted" />
-                    <span className="text-sm">{r.title}</span>
+                    <span className="truncate text-sm">{r.title}</span>
                     <span className="ml-auto truncate text-xs text-muted">{r.sub}</span>
                   </button>
                 </li>
@@ -69,12 +74,27 @@ export default function Topbar({ setPage, onMenu, onQuickAdd }) {
         <Bell size={15} className="text-leather-600" />
         {unread && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brick ring-2 ring-paper" />}
       </button>
-      <div className="flex items-center gap-2 pl-1">
-        <Avatar name="Mr Bobo" size={34} />
-        <div className="hidden leading-tight sm:block">
-          <div className="text-[13px] font-semibold">Mr Bobo</div>
-          <div className="text-[10px] text-muted">Sales Director</div>
-        </div>
+      <div className="relative">
+        <button onClick={() => setProf((v) => !v)} onBlur={() => setTimeout(() => setProf(false), 200)} className="flex items-center gap-2 rounded-full pl-1 pr-1 sm:pr-2" aria-label="Profile menu">
+          <Avatar name="Mr Bobo" size={34} />
+          <div className="hidden text-left leading-tight sm:block">
+            <div className="text-[13px] font-semibold">Mr Bobo</div>
+            <div className="text-[10px] text-muted">Sales Director</div>
+          </div>
+          <ChevronDown size={14} className="hidden text-muted sm:block" />
+        </button>
+        <AnimatePresence>
+          {prof && (
+            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              className="paper absolute right-0 top-12 w-52 overflow-hidden rounded-xl py-1 text-sm">
+              <div className="border-b border-dashed border-[#E3D7C4] px-3 py-2"><div className="font-semibold">Mr Bobo</div><div className="text-xs text-muted">Sales Director</div></div>
+              {[[Inbox, 'Inbox', () => setPage('inbox')], [Settings, 'Settings', () => setPage('prefs')],
+                [RotateCcw, 'Reset demo data', () => { reset(); toast('Demo data restored') }]].map(([I, l, fn]) => (
+                <button key={l} onMouseDown={(e) => e.preventDefault()} onClick={() => { fn(); setProf(false) }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-gold-300/20"><I size={14} className="text-muted" />{l}</button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   )
