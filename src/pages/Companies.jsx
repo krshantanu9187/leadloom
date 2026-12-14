@@ -7,12 +7,21 @@ import { StatCard, PageTitle, Modal, Field, inputCls } from '../components/ui'
 const TIERS = ['All', 'Enterprise', 'Growth', 'Starter']
 const healthColor = (h) => (h >= 75 ? '#3A6B52' : h >= 55 ? '#D4A548' : '#B5452F')
 
-function exportCSV(rows, deals) {
+let dlP
+const getDownloads = () => (dlP ??= (window.claude?.use
+  ? Promise.race([window.claude.use('downloads'), new Promise((r) => setTimeout(() => r(null), 1500))]).catch(() => null)
+  : Promise.resolve(null)))
+
+async function exportCSV(rows, deals) {
   const head = ['Name', 'Industry', 'City', 'Tier', 'Health', 'Revenue', 'Open deals']
   const lines = rows.map((c) => [c.name, c.industry, c.city, c.tier, c.health, c.revenue,
     deals.filter((d) => d.companyId === c.id && d.stage !== 'won').length].map((v) => `"${v}"`).join(','))
-  const blob = new Blob([[head.join(','), ...lines].join('\n')], { type: 'text/csv' })
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'folio-companies.csv'; a.click()
+  const csv = [head.join(','), ...lines].join('\n')
+  // Inside a claude.ai artifact, downloads go through the host; everywhere else a normal link works.
+  const dl = await getDownloads()
+  if (dl) { try { await dl.save({ filename: 'folio-companies.csv', data: csv }) } catch { /* declined */ } return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+  a.download = 'folio-companies.csv'; a.click()
 }
 
 export default function Companies() {
