@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import * as seed from './data'
 
-const KEY = 'folio-crm-v1'
+const KEY = 'kernel-crm-v1'
 const Ctx = createContext(null)
 
 const fresh = () => ({
@@ -24,7 +24,7 @@ export function StoreProvider({ children }) {
     const patch = (k, fn) => setState((s) => ({ ...s, [k]: fn(s[k]) }))
     return {
       moveDeal: (id, stage) => patch('deals', (ds) => ds.map((x) => (x.id === id ? { ...x, stage } : x))),
-      addDeal: (deal) => patch('deals', (ds) => [{ id: uid('d'), owner: 'AH', stage: 'lead', ...deal }, ...ds]),
+      addDeal: (deal) => patch('deals', (ds) => [{ id: uid('d'), owner: 'MB', stage: 'lead', ...deal }, ...ds]),
       removeDeal: (id) => patch('deals', (ds) => ds.filter((x) => x.id !== id)),
       addTask: (task) => patch('tasks', (ts) => [{ id: uid('t'), done: false, priority: 'med', companyId: null, ...task }, ...ts]),
       toggleTask: (id) => patch('tasks', (ts) => ts.map((x) => (x.id === id ? { ...x, done: !x.done } : x))),

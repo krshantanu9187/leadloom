@@ -31,7 +31,7 @@ export function InboxPage() {
           <Paper hover={false} className="p-6">
             <div className="font-serif text-2xl">{m.subject}</div>
             <div className="mt-1 text-xs text-muted">From {m.from} · {m.time}</div>
-            <p className="mt-6 font-hand text-[22px] leading-8 text-ink/85">Hi Amelia,<br /><br />{m.preview} Let me know what works for you.<br /><br />Best,<br />{m.from.split(' ')[0]}</p>
+            <p className="mt-6 font-hand text-[22px] leading-8 text-ink/85">Hi Mr Bobo,<br /><br />{m.preview} Let me know what works for you.<br /><br />Best,<br />{m.from.split(' ')[0]}</p>
           </Paper>
         )}
       </div>

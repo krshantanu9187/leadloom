@@ -68,7 +68,7 @@ export default function Tasks() {
       <div className="grid gap-5 xl:grid-cols-[1fr_280px]">
         <div className="wood-frame min-w-0 rounded-[14px]">
           <div className="flex items-center justify-center gap-2 rounded-t-[14px] px-4 py-2.5 text-[10px] uppercase tracking-[0.3em] text-[#E8D3B8]">
-            <span className="h-2 w-2 rounded-full bg-[#2A1A10] shadow-inner" />Folio · Legal ruled · No. 12<span className="h-2 w-2 rounded-full bg-[#2A1A10] shadow-inner" />
+            <span className="h-2 w-2 rounded-full bg-[#2A1A10] shadow-inner" />Kernel · Legal ruled · No. 12<span className="h-2 w-2 rounded-full bg-[#2A1A10] shadow-inner" />
           </div>
           <div className="legal-pad min-h-[560px] rounded-b-[6px] pb-8 pl-[68px] pr-5 pt-2">
             <form onSubmit={submit} className="flex h-[34px] items-center gap-2">

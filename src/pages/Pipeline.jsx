@@ -6,7 +6,7 @@ import { STAGES } from '../data'
 import { StatCard, PageTitle } from '../components/ui'
 
 const PROB = { lead: .1, qualified: .3, proposal: .5, negotiation: .75, won: 1 }
-const OWNERS = { AH: 'Amelia', JM: 'Julian', CH: 'Caleb' }
+const OWNERS = { MB: 'Bobo', JM: 'Julian', CH: 'Caleb' }
 
 function DealCard({ d, company, onDown, ghost, dragging, onDelete }) {
   const dd = dayDiff(d.close)
@@ -72,7 +72,7 @@ export default function Pipeline({ openNewDeal }) {
       <PageTitle title="Sales" accent="pipeline" sub={`${open.length} open deals · ${money(openV)} · drag cards between stages`}
         right={<>
           <div className="inset-field flex rounded-xl p-1 text-xs">
-            {['all', 'AH', 'JM', 'CH'].map((o) => (
+            {['all', 'MB', 'JM', 'CH'].map((o) => (
               <button key={o} onClick={() => setOwner(o)} className={`rounded-lg px-2.5 py-1 ${owner === o ? 'cream-btn font-semibold' : 'text-muted'}`}>
                 {o === 'all' ? 'Everyone' : OWNERS[o]}
               </button>

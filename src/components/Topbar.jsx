@@ -70,9 +70,9 @@ export default function Topbar({ setPage, onMenu, onQuickAdd }) {
         {unread && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brick ring-2 ring-paper" />}
       </button>
       <div className="flex items-center gap-2 pl-1">
-        <Avatar name="Amelia Hart" size={34} />
+        <Avatar name="Mr Bobo" size={34} />
         <div className="hidden leading-tight sm:block">
-          <div className="text-[13px] font-semibold">Amelia Hart</div>
+          <div className="text-[13px] font-semibold">Mr Bobo</div>
           <div className="text-[10px] text-muted">Sales Director</div>
         </div>
       </div>

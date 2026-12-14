@@ -1,4 +1,4 @@
-# Folio: a skeuomorphic sales CRM
+# Kernel: a skeuomorphic sales CRM
 
 A **free, open-source, fully working** sales CRM dashboard in a warm skeuomorphic style: a leather sidebar, cream paper cards, a gold dial, a cork-board pipeline, a yellow legal-pad task list and manila company folders.
 
