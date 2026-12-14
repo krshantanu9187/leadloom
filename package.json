@@ -1,0 +1,31 @@
+{
+  "name": "folio-crm",
+  "version": "1.0.0",
+  "description": "Folio — a functional skeuomorphic Sales CRM dashboard (React + Tailwind + Framer Motion)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single --outDir dist-single",
+    "preview": "vite preview"
+  },
+  "author": "Kumar Shantanu (Shaan) — @codex_feel",
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/playfair-display": "^5.3.1",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.91.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "vite": "^5.4.21",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "type": "module"
+}
