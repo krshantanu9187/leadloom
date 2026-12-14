@@ -20,7 +20,7 @@ export const NAV = [
   { group: 'Business', items: [
     { id: 'quotes', label: 'Quotes', icon: FileText },
     { id: 'reports', label: 'Reports', icon: ChartBar },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'prefs', label: 'Settings', icon: Settings },
   ] },
 ]
 

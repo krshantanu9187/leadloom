@@ -13,7 +13,7 @@ import { InboxPage, ContactsPage, CalendarPage, QuotesPage, ReportsPage, Setting
 
 const PAGES = {
   dashboard: Dashboard, pipeline: Pipeline, tasks: Tasks, companies: Companies, inbox: InboxPage,
-  contacts: ContactsPage, calendar: CalendarPage, quotes: QuotesPage, reports: ReportsPage, settings: SettingsPage,
+  contacts: ContactsPage, calendar: CalendarPage, quotes: QuotesPage, reports: ReportsPage, prefs: SettingsPage,
 }
 
 function NewDeal({ open, onClose }) {
