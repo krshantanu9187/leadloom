@@ -20,9 +20,9 @@ async function exportCSV(rows, deals) {
   const csv = [head.join(','), ...lines].join('\n')
   // Inside a claude.ai artifact, downloads go through the host; everywhere else a normal link works.
   const dl = await getDownloads()
-  if (dl) { try { await dl.save({ filename: 'kernel-companies.csv', data: csv }) } catch { /* declined */ } return }
+  if (dl) { try { await dl.save({ filename: 'leadloom-companies.csv', data: csv }) } catch { /* declined */ } return }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-  a.download = 'kernel-companies.csv'; a.click()
+  a.download = 'leadloom-companies.csv'; a.click()
 }
 
 export default function Companies() {

@@ -38,9 +38,9 @@ export default function Sidebar({ page, setPage, open, onClose }) {
       {open && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden" onClick={onClose} />}
       <aside className={`leather stitch fixed inset-y-3 left-3 z-40 flex w-[220px] flex-col rounded-[22px] p-4 text-[#F3E6D3] transition-transform lg:sticky lg:top-3 lg:h-[calc(100vh-24px)] lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-[110%]'}`}>
         <div className="flex items-center gap-2.5 px-1 pt-1">
-          <span className="gold-btn grid h-9 w-9 place-items-center rounded-full font-serif text-lg text-leather-800">K</span>
+          <span className="gold-btn grid h-9 w-9 place-items-center rounded-full font-serif text-lg text-leather-800">L</span>
           <div>
-            <div className="font-serif text-xl leading-none">Kernel</div>
+            <div className="font-serif text-xl leading-none">Leadloom</div>
             <div className="mt-1 text-[9px] uppercase tracking-[0.25em] text-[#C9AE90]">Sales CRM</div>
           </div>
         </div>

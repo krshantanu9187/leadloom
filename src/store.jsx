@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import * as seed from './data'
 
-const KEY = 'kernel-crm-v1'
+const KEY = 'leadloom-v1'
+const OLD_KEYS = ['kernel-crm-v1'] // earlier name; data is carried over once
 const Ctx = createContext(null)
 
 const fresh = () => ({
@@ -11,7 +12,9 @@ const fresh = () => ({
 
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY))
+    let raw = localStorage.getItem(KEY)
+    if (!raw) for (const k of OLD_KEYS) { raw = localStorage.getItem(k); if (raw) break }
+    const s = JSON.parse(raw)
     // older saves used 'MB' (Mr Bobo) as the owner code; it is now 'SH' (Shaan)
     if (s && s.deals) return { ...s, deals: s.deals.map((d) => (d.owner === 'MB' ? { ...d, owner: 'SH' } : d)) }
   } catch { /* ignore */ }

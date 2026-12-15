@@ -1,7 +1,7 @@
 {
-  "name": "kernel-crm",
+  "name": "leadloom",
   "version": "1.0.0",
-  "description": "Kernel — a functional skeuomorphic Sales CRM dashboard (React + Tailwind + Framer Motion)",
+  "description": "Leadloom — a functional skeuomorphic Sales CRM dashboard (React + Tailwind + Framer Motion)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
