@@ -80,12 +80,18 @@ export const Field = ({ label, children }) => (
 )
 export const inputCls = 'inset-field w-full rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gold-500/50'
 
-export const PageTitle = ({ title, accent, sub, right }) => (
+export const PageTitle = ({ title, accent, role, sub, right, lead }) => (
   <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-    <div>
-      <h1 className="font-serif text-[34px] leading-tight text-ink">
-        {title} {accent && <em className="text-forest-500">{accent}</em>}
-      </h1>
+    <div className="min-w-0">
+      <div className="flex items-center gap-3">
+        {lead}
+        <div className="min-w-0">
+          <h1 data-page-title className="font-serif text-[34px] leading-tight text-ink">
+            {title} {accent && <em className="text-forest-500">{accent}</em>}
+          </h1>
+          {role !== undefined && <div data-page-role className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{role || 'No role added'}</div>}
+        </div>
+      </div>
       {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
     </div>
     <div className="flex flex-wrap items-center gap-2">{right}</div>

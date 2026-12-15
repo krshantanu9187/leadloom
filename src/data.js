@@ -11,6 +11,15 @@ export const STAGES = [
   { id: 'won', label: 'Closed won', color: '#3A6B52' },
 ]
 
+// What each stage means (shown in the deal form) and how likely a deal there is to close
+export const STAGE_INFO = {
+  lead: { prob: .1, hint: 'New interest. You have just started talking.' },
+  qualified: { prob: .3, hint: 'Real need and budget confirmed. Worth pursuing.' },
+  proposal: { prob: .5, hint: 'You have sent a quote or proposal.' },
+  negotiation: { prob: .75, hint: 'Discussing price and terms. Close to a yes.' },
+  won: { prob: 1, hint: 'Deal signed. Counts towards your revenue and quota.' },
+}
+
 export const companies = [
   { id: 'c1', name: 'Meridian Trust', industry: 'Finance', city: 'Boston, MA', tier: 'Enterprise', health: 83, revenue: 312000 },
   { id: 'c2', name: 'Northwind Freight', industry: 'Logistics', city: 'Chicago, IL', tier: 'Enterprise', health: 72, revenue: 264000 },

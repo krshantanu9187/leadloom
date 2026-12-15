@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useUI, copyText, saveFile } from '../ui'
-import { motion } from 'framer-motion'
-import { Mail, Phone, ChevronLeft, ChevronRight, RotateCcw, FileText, ChartBar, Plus, Trash2, Send, Building2, Check, Download, Upload } from 'lucide-react'
+import { motion, Reorder, useDragControls } from 'framer-motion'
+import { Mail, Phone, ChevronLeft, ChevronRight, RotateCcw, FileText, ChartBar, Plus, Trash2, Send, Building2, Check, Download, Upload, GripVertical } from 'lucide-react'
 import { useStore, money, today, fmtDate } from '../store'
 import { isoLocal } from '../data'
 import { Paper, PageTitle, Avatar, Modal, Field, inputCls } from '../components/ui'
@@ -271,6 +271,38 @@ function Confirm({ label, confirmLabel, onConfirm, danger, icon: Icon }) {
   return <button onClick={() => setArmed(true)} className={`cream-btn flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${danger ? 'text-brick' : ''}`}>{Icon && <Icon size={14} />}{label}</button>
 }
 
+function TeamRow({ m, deals, updateMember, draggable, armed, onArm, onRemove }) {
+  const controls = useDragControls()
+  const body = (
+    <div data-member={m.id} className="inset-field flex items-center gap-2 rounded-xl p-2">
+      {draggable
+        ? <button type="button" data-grip={m.id} aria-label={`Drag to reorder ${m.name}`} onPointerDown={(e) => { e.preventDefault(); controls.start(e) }}
+            style={{ touchAction: 'none' }} className="grid h-10 w-6 shrink-0 cursor-grab place-items-center rounded text-muted hover:text-ink active:cursor-grabbing"><GripVertical size={16} /></button>
+        : <span className="grid h-10 w-6 shrink-0 place-items-center text-[9px] font-bold text-forest-700" title="You always stay on top">1</span>}
+      <Avatar name={m.name || '?'} size={34} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row">
+        <input value={m.name} onChange={(e) => updateMember(m.id, { name: e.target.value })} aria-label="Name" placeholder="Name"
+          className="min-w-0 flex-1 rounded-lg bg-white/50 px-2 py-1.5 text-base outline-none focus:bg-white" />
+        <input value={m.role} onChange={(e) => updateMember(m.id, { role: e.target.value })} aria-label="Role" placeholder="Role"
+          className="min-w-0 rounded-lg bg-white/50 px-2 py-1 text-sm outline-none focus:bg-white sm:w-36 sm:py-1.5" />
+      </div>
+      <span className="w-12 shrink-0 text-center text-[10px] text-muted">{deals.filter((d) => d.owner === m.id).length} deals</span>
+      {m.you
+        ? <span className="w-14 shrink-0 text-center text-[10px] font-semibold uppercase text-forest-700">You</span>
+        : armed
+          ? <button onClick={onRemove} className="w-14 shrink-0 rounded-lg bg-brick py-1.5 text-xs font-semibold text-white">Remove</button>
+          : <button onClick={onArm} aria-label={`Remove ${m.name}`} className="grid w-14 shrink-0 place-items-center py-1.5 text-muted hover:text-brick"><Trash2 size={15} /></button>}
+    </div>
+  )
+  if (!draggable) return body
+  return (
+    <Reorder.Item as="div" value={m.id} dragListener={false} dragControls={controls}
+      whileDrag={{ scale: 1.02, boxShadow: '0 14px 28px -12px rgba(60,40,20,.45)' }} className="relative rounded-xl">
+      {body}
+    </Reorder.Item>
+  )
+}
+
 const Section = ({ title, sub, children }) => (
   <Paper hover={false} className="min-w-0 p-5 sm:p-6">
     <div className="font-serif text-xl">{title}</div>
@@ -280,7 +312,7 @@ const Section = ({ title, sub, children }) => (
 )
 
 export function SettingsPage() {
-  const { me, team, member, deals, updateMember, addMember, removeMember, stages, setStageLabel, resetStageLabels,
+  const { me, team, member, deals, updateMember, addMember, removeMember, setTeamOrder, stages, setStageLabel, resetStageLabels,
     settings, setQuota, startFresh, loadDemo, importData, ...all } = useStore()
   const { toast } = useUI()
   const [nm, setNm] = useState({ name: '', role: '' })
@@ -315,21 +347,15 @@ export function SettingsPage() {
 
         <Section title="Team" sub="People you can assign deals to. Removing someone moves their deals to you.">
           <div className="space-y-2">
-            {team.map((m) => (
-              <div key={m.id} data-member={m.id} className="inset-field flex items-center gap-2 rounded-xl p-2">
-                <Avatar name={m.name || '?'} size={34} />
-                <input value={m.name} onChange={(e) => updateMember(m.id, { name: e.target.value })} aria-label="Name"
-                  className="min-w-0 flex-1 rounded-lg bg-white/50 px-2 py-1.5 text-base outline-none focus:bg-white" />
-                <input value={m.role} onChange={(e) => updateMember(m.id, { role: e.target.value })} aria-label="Role" placeholder="Role"
-                  className="hidden w-36 rounded-lg bg-white/50 px-2 py-1.5 text-sm outline-none focus:bg-white sm:block" />
-                <span className="w-14 shrink-0 text-center text-[10px] text-muted">{deals.filter((d) => d.owner === m.id).length} deals</span>
-                {m.you
-                  ? <span className="w-16 shrink-0 text-center text-[10px] font-semibold uppercase text-forest-700">You</span>
-                  : del === m.id
-                    ? <button onClick={() => { removeMember(m.id); setDel(null); toast(`${m.name || 'Member'} removed`) }} className="w-16 shrink-0 rounded-lg bg-brick py-1.5 text-xs font-semibold text-white">Remove</button>
-                    : <button onClick={() => setDel(m.id)} aria-label={`Remove ${m.name}`} className="grid w-16 shrink-0 place-items-center py-1.5 text-muted hover:text-brick"><Trash2 size={15} /></button>}
-              </div>
-            ))}
+            <TeamRow m={me} deals={deals} updateMember={updateMember} />
+            <Reorder.Group axis="y" values={team.filter((m) => !m.you).map((m) => m.id)} onReorder={setTeamOrder} className="space-y-2">
+              {team.filter((m) => !m.you).map((m) => (
+                <TeamRow key={m.id} m={m} deals={deals} updateMember={updateMember} draggable
+                  armed={del === m.id} onArm={() => setDel(m.id)}
+                  onRemove={() => { removeMember(m.id); setDel(null); toast(`${m.name || 'Member'} removed`) }} />
+              ))}
+            </Reorder.Group>
+            {team.length > 2 && <p className="px-1 text-[11px] text-muted">Drag ⋮⋮ to change the order. It is used in the pipeline filter and deal form.</p>}
           </div>
           <form onSubmit={add} className="mt-3 flex flex-wrap gap-2">
             <input data-new-member value={nm.name} onChange={(e) => setNm({ ...nm, name: e.target.value })} placeholder="New member name" className={inputCls + ' min-w-[140px] flex-1 text-base'} />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Trash2, Trophy, Plus, Mail, Phone } from 'lucide-react'
 import { useStore, money, dayDiff, fmtDate } from '../store'
-import { isoLocal } from '../data'
+import { isoLocal, STAGE_INFO } from '../data'
 import { useUI, copyText } from '../ui'
 import { Modal, Field, inputCls, Avatar } from './ui'
 
@@ -46,6 +46,10 @@ export function DealModal({ target, onClose }) {
               style={f.stage === s.id ? { background: s.color } : undefined}>{s.label}</button>
           ))}
         </div>
+        <p data-stage-hint className="-mt-1 mb-3 rounded-lg bg-[#EFE6D6]/70 px-3 py-2 text-xs text-ink/80">
+          <b>{stages.find((s) => s.id === f.stage)?.label}:</b> {STAGE_INFO[f.stage]?.hint}{' '}
+          <span className="text-muted">({Math.round((STAGE_INFO[f.stage]?.prob || 0) * 100)}% chance to close)</span>
+        </p>
         <button className="forest-btn w-full rounded-xl py-3 text-sm font-semibold text-white">{editing ? 'Save changes' : 'Pin to pipeline'}</button>
         {editing && (
           <div className="mt-3 flex gap-2">

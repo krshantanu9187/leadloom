@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Plus, Briefcase, Scale, CalendarClock, Trophy } from 'lucide-react'
 import { useUI } from '../ui'
+import { STAGE_INFO } from '../data'
 import { useStore, money, dayDiff, initials, plural } from '../store'
-import { StatCard, PageTitle } from '../components/ui'
+import { StatCard, PageTitle, Avatar } from '../components/ui'
 
-const PROB = { lead: .1, qualified: .3, proposal: .5, negotiation: .75, won: 1 }
+const PROB = Object.fromEntries(Object.entries(STAGE_INFO).map(([k, v]) => [k, v.prob]))
 
 function DealCard({ d, company, owner, onDown, onTap, ghost, dragging, pressing }) {
   const dd = dayDiff(d.close)
@@ -94,7 +95,9 @@ export default function Pipeline({ openNewDeal, setPage }) {
 
   return (
     <div>
-      <PageTitle title="Sales" accent="pipeline" sub={`${plural(open.length, 'open deal')} · ${money(openV)} · tap a card to edit, drag (long-press on phone) to move`}
+      <PageTitle {...(owner === 'all' ? { title: 'Sales', accent: 'pipeline' }
+          : { title: member(owner)?.name || 'Member', role: member(owner)?.role || '', lead: <Avatar name={member(owner)?.name || '?'} size={46} /> })}
+        sub={`${plural(open.length, 'open deal')} · ${money(openV)} · tap a card to edit, drag (long-press on phone) to move`}
         right={<>
           <div className="inset-field flex max-w-full flex-wrap rounded-xl p-1 text-xs">
             {['all', ...team.map((m) => m.id)].map((o) => (

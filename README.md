@@ -22,7 +22,7 @@ Built with **JavaScript: React 18 + Vite + Tailwind CSS + Framer Motion**. Every
 | **Calendar** | Shows task due dates and deal close dates. Tap a day to see it or add a task for that day |
 | **Inbox** | Read and unread messages, a reply thread, and mark as unread |
 | **Quotes** | Quotes out (deals in Proposal or Negotiation). Mark one Accepted (the deal is won) or Declined |
-| **Settings** | Edit your name and role, **add, rename or remove team members** (deal owners), rename pipeline stages, set the quarterly quota, **start fresh with an empty CRM**, load demo data, and download or restore a backup file |
+| **Settings** | Edit your name and role, **add, rename, reorder (drag) or remove team members** (deal owners), rename pipeline stages, set the quarterly quota, **start fresh with an empty CRM**, load demo data, and download or restore a backup file |
 | **Global** | ⌘K / Ctrl+K search (opens companies and deals directly), a profile menu, a quick-add deal button, toasts, a responsive mobile sidebar. Data saves in `localStorage` |
 
 ![Pipeline](docs/pipeline.jpg)

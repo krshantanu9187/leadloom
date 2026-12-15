@@ -86,6 +86,13 @@ export function StoreProvider({ children }) {
       // team & profile
       addMember: (m) => { const id = uid('u'); patch('team', (t) => [...t, { id, role: '', ...m }]); return id },
       updateMember: (id, p) => patch('team', (t) => t.map((m) => (m.id === id ? { ...m, ...p } : m))),
+      // keep "you" first, then the rest in the given order
+      setTeamOrder: (ids) => setState((s) => {
+        const me = s.team.find((m) => m.you)
+        const rest = ids.map((id) => s.team.find((m) => m.id === id)).filter((m) => m && !m.you)
+        const missing = s.team.filter((m) => !m.you && !ids.includes(m.id))
+        return { ...s, team: [me, ...rest, ...missing].filter(Boolean) }
+      }),
       removeMember: (id) => setState((s) => {
         const me = youId(s)
         if (id === me) return s
