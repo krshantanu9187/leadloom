@@ -1,8 +1,12 @@
 # Leadloom: a skeuomorphic sales CRM
 
-A **free, open-source, fully working** sales CRM dashboard in a warm skeuomorphic style: a leather sidebar, cream paper cards, a gold dial, a cork-board pipeline, a yellow legal-pad task list and manila company folders.
+A **demo project, made for learning**: a fully working sales CRM dashboard in a warm skeuomorphic style: a leather sidebar, cream paper cards, a gold dial, a cork-board pipeline, a yellow legal-pad task list and manila company folders.
 
-Built with **React 18 + Vite + Tailwind CSS + Framer Motion**. Everything is functional, and your data is saved in the browser through `localStorage`.
+Built with **JavaScript: React 18 + Vite + Tailwind CSS + Framer Motion**. Everything is functional. Data is saved only in your browser (`localStorage`), so it stays on one device and is not shared with a team.
+
+> **For business or professional use**, add a backend so data is stored safely and shared across devices and users, for example **Node.js + Express**, **Supabase / Firebase**, or **Python (Django / FastAPI)** with **PostgreSQL or MongoDB**. All data reads and writes live in `src/store.jsx`, so that is the one file to connect to your API.
+>
+> **Want a CRM for your business?** I can build one fully customised for you, with your brand, your workflow, a real backend and team logins. DM [@codex_feel](https://instagram.com/codex_feel).
 
 ![Dashboard](docs/dashboard.jpg)
 
@@ -48,4 +52,4 @@ src/
 
 Designed and built by **Kumar Shantanu (Shaan)**: [@codex_feel](https://instagram.com/codex_feel) · [LinkedIn](https://www.linkedin.com/in/krshantanu23/)
 
-MIT licensed. Use it in your own and your clients' projects.
+MIT licensed. Free to learn from, fork and build on.
