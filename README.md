@@ -28,6 +28,10 @@ Built with **JavaScript: React 18 + Vite + Tailwind CSS + Framer Motion**. Every
 ![Tasks](docs/tasks.jpg)
 ![Companies](docs/companies.jpg)
 
+## Live demo
+
+Try it in your browser (phone or desktop): **https://leadloom.netlify.app** *(link goes live after the first deploy)*
+
 ## Run it
 
 ```bash
@@ -36,6 +40,8 @@ npm run dev          # http://localhost:5173
 npm run build        # production build → dist/
 npm run build:single # one self-contained index.html → dist-single/
 ```
+
+Deploy: the repo includes `netlify.toml`, so on Netlify just choose **Import from GitHub**. The build settings are picked up automatically.
 
 ## Structure
 
