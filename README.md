@@ -1,6 +1,6 @@
-# Leadloom: a skeuomorphic sales CRM
+# Leadloom: a skeuomorphic CRM
 
-A **demo project, made for learning**: a fully working sales CRM dashboard in a warm skeuomorphic style: a leather sidebar, cream paper cards, a gold dial, a cork-board pipeline, a yellow legal-pad task list and manila company folders.
+A **demo project, made for learning**: a fully working CRM dashboard in a warm skeuomorphic style: a leather sidebar, cream paper cards, a gold dial, a cork-board pipeline, a yellow legal-pad task list and manila company folders.
 
 Built with **JavaScript: React 18 + Vite + Tailwind CSS + Framer Motion**. Everything is functional. Data is saved only in your browser (`localStorage`), so it stays on one device and is not shared with a team.
 

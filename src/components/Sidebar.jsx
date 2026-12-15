@@ -41,7 +41,7 @@ export default function Sidebar({ page, setPage, open, onClose }) {
           <span className="gold-btn grid h-9 w-9 place-items-center rounded-full font-serif text-lg text-leather-800">L</span>
           <div>
             <div className="font-serif text-xl leading-none">Leadloom</div>
-            <div className="mt-1 text-[9px] uppercase tracking-[0.25em] text-[#C9AE90]">Sales CRM</div>
+            <div className="mt-1 text-[9px] uppercase tracking-[0.25em] text-[#C9AE90]">CRM</div>
           </div>
         </div>
 
