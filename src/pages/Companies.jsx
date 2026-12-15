@@ -1,17 +1,12 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Building2, IndianRupee, Activity, TriangleAlert, Search, Folder, BookOpen, Download, Plus } from 'lucide-react'
-import { useStore, money } from '../store'
+import { useStore, money, plural } from '../store'
 import { StatCard, PageTitle, Modal, Field, inputCls } from '../components/ui'
-import { useUI } from '../ui'
+import { useUI, saveFile } from '../ui'
 
 const TIERS = ['All', 'Enterprise', 'Growth', 'Starter']
 const healthColor = (h) => (h >= 75 ? '#3A6B52' : h >= 55 ? '#D4A548' : '#B5452F')
-
-let dlP
-const getDownloads = () => (dlP ??= (window.claude?.use
-  ? Promise.race([window.claude.use('downloads'), new Promise((r) => setTimeout(() => r(null), 1500))]).catch(() => null)
-  : Promise.resolve(null)))
 
 async function exportCSV(rows, deals) {
   const head = ['Name', 'Industry', 'City', 'Tier', 'Health', 'Revenue', 'Open deals']
@@ -19,10 +14,7 @@ async function exportCSV(rows, deals) {
     deals.filter((d) => d.companyId === c.id && d.stage !== 'won').length].map((v) => `"${v}"`).join(','))
   const csv = [head.join(','), ...lines].join('\n')
   // Inside a claude.ai artifact, downloads go through the host; everywhere else a normal link works.
-  const dl = await getDownloads()
-  if (dl) { try { await dl.save({ filename: 'leadloom-companies.csv', data: csv }) } catch { /* declined */ } return }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-  a.download = 'leadloom-companies.csv'; a.click()
+  await saveFile('leadloom-companies.csv', csv, 'text/csv')
 }
 
 export default function Companies() {
@@ -41,7 +33,7 @@ export default function Companies() {
     (c.name + c.city + c.industry).toLowerCase().includes(q.toLowerCase())), [companies, tier, ind, q])
 
   const totalRev = companies.reduce((a, c) => a + c.revenue, 0)
-  const avgHealth = Math.round(companies.reduce((a, c) => a + c.health, 0) / companies.length)
+  const avgHealth = companies.length ? Math.round(companies.reduce((a, c) => a + c.health, 0) / companies.length) : 0
   const atRisk = companies.filter((c) => c.health < 50).length
   const openDeals = (id) => deals.filter((d) => d.companyId === id && d.stage !== 'won')
 
@@ -54,7 +46,7 @@ export default function Companies() {
 
   return (
     <div>
-      <PageTitle title="Companies" sub={`${companies.length} account files · ${money(totalRev)} in annual revenue`}
+      <PageTitle title="Companies" sub={`${plural(companies.length, 'account file')} · ${money(totalRev)} in annual revenue`}
         right={<>
           <div className="inset-field flex rounded-xl p-1 text-xs">
             <button onClick={() => setView('folders')} className={`flex items-center gap-1 rounded-lg px-2.5 py-1 ${view === 'folders' ? 'cream-btn font-semibold' : 'text-muted'}`}><Folder size={12} /> Folders</button>
@@ -66,7 +58,7 @@ export default function Companies() {
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard icon={Building2} label="Accounts" value={companies.length} sub={`${companies.filter((c) => c.tier === 'Enterprise').length} enterprise`} />
-        <StatCard icon={IndianRupee} label="Annual revenue" value={money(totalRev)} trend={12.4} sub="vs last year" />
+        <StatCard icon={IndianRupee} label="Annual revenue" value={money(totalRev)} sub="across all accounts" />
         <StatCard icon={Activity} label="Average health" value={avgHealth} sub="in good shape" />
         <StatCard icon={TriangleAlert} label="At risk" value={atRisk} sub="health under 50" />
       </div>

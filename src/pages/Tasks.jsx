@@ -41,7 +41,8 @@ function Ring({ pct }) {
 }
 
 export default function Tasks() {
-  const { tasks, contacts, company, addTask, toggleTask, cyclePriority, removeTask, updateTask } = useStore()
+  const { tasks, contacts, inbox, company, addTask, toggleTask, cyclePriority, removeTask, updateTask } = useStore()
+  const owed = inbox.filter((m) => !(m.replies || []).length).slice(0, 4)
   const { toast, openCompany } = useUI()
   const [edit, setEdit] = useState(null) // { id, text }
   const saveEdit = () => { if (edit && edit.text.trim()) updateTask(edit.id, { text: edit.text.trim() }); setEdit(null) }
@@ -138,13 +139,17 @@ export default function Tasks() {
           <motion.div initial={{ rotate: 0 }} animate={{ rotate: 1.5 }} className="note-shadow rounded-sm bg-[#CFE0F2] p-4"
             style={{ backgroundImage: 'repeating-linear-gradient(180deg, transparent 0 25px, rgba(60,90,140,.25) 25px 26px)' }}>
             <div className="font-hand text-[24px] font-bold text-ink">Next calls</div>
+            {contacts.length === 0 && <div className="font-hand text-[19px] text-ink/60">No contacts yet</div>}
             {contacts.slice(0, 4).map((c, i) => (
               <div key={c.id} className="font-hand text-[19px] leading-[26px] text-ink/85">{i + 1}. {c.name} <span className="text-[15px] text-ink/50">· {c.last}</span></div>
             ))}
           </motion.div>
           <motion.div initial={{ rotate: 0 }} animate={{ rotate: -1.2 }} className="note-shadow rounded-sm bg-[#F7CFC6] p-4">
             <div className="font-hand text-[24px] font-bold text-ink">Emails owed</div>
-            <div className="font-hand text-[19px] leading-[26px] text-ink/85">1. Redlines → Julian<br />2. Pilot scope → Priya<br />3. Pricing tiers → Noah</div>
+            {owed.length === 0 && <div className="font-hand text-[19px] text-ink/60">All replied!</div>}
+            {owed.map((m, i) => (
+              <div key={m.id} className="truncate font-hand text-[19px] leading-[26px] text-ink/85">{i + 1}. {m.subject} <span className="text-[15px] text-ink/50">· {m.from.split(' ')[0]}</span></div>
+            ))}
           </motion.div>
         </div>
       </div>

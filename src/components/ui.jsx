@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
+import { initials } from '../store'
 
 export const Paper = ({ className = '', children, hover = true, ...p }) => (
   <motion.div
@@ -92,7 +93,7 @@ export const PageTitle = ({ title, accent, sub, right }) => (
 )
 
 export const Avatar = ({ name, size = 28 }) => {
-  const ini = name.split(' ').map((w) => w[0]).slice(0, 2).join('')
+  const ini = initials(name)
   return (
     <span style={{ width: size, height: size, fontSize: size * 0.38 }}
       className="grid shrink-0 place-items-center rounded-full bg-gradient-to-b from-forest-500 to-forest-700 font-semibold text-white shadow-inner ring-2 ring-white/70">

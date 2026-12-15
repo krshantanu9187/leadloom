@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Plus, Briefcase, Scale, CalendarClock, Trophy } from 'lucide-react'
 import { useUI } from '../ui'
-import { useStore, money, dayDiff } from '../store'
-import { STAGES } from '../data'
+import { useStore, money, dayDiff, initials, plural } from '../store'
 import { StatCard, PageTitle } from '../components/ui'
 
 const PROB = { lead: .1, qualified: .3, proposal: .5, negotiation: .75, won: 1 }
-const OWNERS = { SH: 'Shaan', JM: 'Julian', CH: 'Caleb' }
 
-function DealCard({ d, company, onDown, onTap, ghost, dragging, pressing }) {
+function DealCard({ d, company, owner, onDown, onTap, ghost, dragging, pressing }) {
   const dd = dayDiff(d.close)
   return (
     <div onPointerDown={onDown} onClick={onTap} data-deal={d.id} onContextMenu={(e) => e.preventDefault()}
@@ -26,22 +24,23 @@ function DealCard({ d, company, onDown, onTap, ghost, dragging, pressing }) {
       </div>
       <div className="mt-2 flex items-center justify-between">
         <span className="rounded-full bg-[#EFE6D6] px-1.5 py-0.5 text-[9px] font-semibold text-muted">{Math.round(PROB[d.stage] * 100)}%</span>
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-b from-forest-500 to-forest-700 text-[8px] font-bold text-white">{d.owner}</span>
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-gradient-to-b from-forest-500 to-forest-700 text-[8px] font-bold text-white" title={owner?.name || 'Unassigned'}>{owner ? initials(owner.name) : '?'}</span>
       </div>
     </div>
   )
 }
 
-export default function Pipeline({ openNewDeal }) {
-  const { deals, company, moveDeal } = useStore()
+export default function Pipeline({ openNewDeal, setPage }) {
+  const { deals, company, moveDeal, team, member, stages, stage } = useStore()
   const { openDeal, toast } = useUI()
-  const [owner, setOwner] = useState('all')
+  const [ownerRaw, setOwner] = useState('all')
   const [drag, setDrag] = useState(null)
   const [over, setOver] = useState(null)
   const [pressing, setPressing] = useState(null)
   const press = useRef(null)
   const justDragged = useRef(false)
 
+  const owner = ownerRaw !== 'all' && !team.some((m) => m.id === ownerRaw) ? 'all' : ownerRaw
   const list = deals.filter((d) => owner === 'all' || d.owner === owner)
   const open = list.filter((d) => d.stage !== 'won')
   const openV = open.reduce((a, d) => a + d.value, 0)
@@ -57,7 +56,7 @@ export default function Pipeline({ openNewDeal }) {
     const up = (e) => {
       const st = stageAt(e.clientX, e.clientY)
       const d = deals.find((x) => x.id === drag.id)
-      if (st && d && st !== d.stage) { moveDeal(drag.id, st); toast(`Moved to ${STAGES.find((s) => s.id === st).label}`) }
+      if (st && d && st !== d.stage) { moveDeal(drag.id, st); toast(`Moved to ${stage(st).label}`) }
       setDrag(null); setOver(null)
       setTimeout(() => { justDragged.current = false }, 300)
     }
@@ -95,29 +94,30 @@ export default function Pipeline({ openNewDeal }) {
 
   return (
     <div>
-      <PageTitle title="Sales" accent="pipeline" sub={`${open.length} open deals · ${money(openV)} · tap a card to edit, drag (long-press on phone) to move`}
+      <PageTitle title="Sales" accent="pipeline" sub={`${plural(open.length, 'open deal')} · ${money(openV)} · tap a card to edit, drag (long-press on phone) to move`}
         right={<>
-          <div className="inset-field flex rounded-xl p-1 text-xs">
-            {['all', 'SH', 'JM', 'CH'].map((o) => (
+          <div className="inset-field flex max-w-full flex-wrap rounded-xl p-1 text-xs">
+            {['all', ...team.map((m) => m.id)].map((o) => (
               <button key={o} onClick={() => setOwner(o)} className={`rounded-lg px-2.5 py-1 ${owner === o ? 'cream-btn font-semibold' : 'text-muted'}`}>
-                {o === 'all' ? 'Everyone' : OWNERS[o]}
+                {o === 'all' ? 'Everyone' : member(o)?.name}
               </button>
             ))}
+            <button onClick={() => setPage('prefs')} title="Manage team" className="rounded-lg px-2 py-1 text-muted hover:text-ink">+ Team</button>
           </div>
           <button onClick={openNewDeal} className="forest-btn flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-white"><Plus size={15} /> New deal</button>
         </>} />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard icon={Briefcase} label="Open pipeline" value={money(openV)} sub={`${open.length} deals`} />
+        <StatCard icon={Briefcase} label="Open pipeline" value={money(openV)} sub={plural(open.length, 'deal')} />
         <StatCard icon={Scale} label="Weighted forecast" value={money(weighted)} sub="by stage probability" />
         <StatCard icon={CalendarClock} label="Closing in 30 days" value={month.length} sub={money(month.reduce((a, d) => a + d.value, 0))} />
-        <StatCard icon={Trophy} label="Closed won" value={money(wonV)} trend={9.6} sub="this quarter" />
+        <StatCard icon={Trophy} label="Closed won" value={money(wonV)} sub={`${plural(list.filter((d) => d.stage === 'won').length, 'deal')} won`} />
       </div>
 
       <div className="wood-frame mt-5 rounded-[18px] p-3">
         <div className="cork overflow-x-auto rounded-xl p-3">
           <div className="grid min-w-[980px] grid-cols-5 gap-3">
-            {STAGES.map((s) => {
+            {stages.map((s) => {
               const items = list.filter((d) => d.stage === s.id)
               return (
                 <div key={s.id} data-stage={s.id}
@@ -131,7 +131,7 @@ export default function Pipeline({ openNewDeal }) {
                     <AnimatePresence>
                       {items.map((d) => (
                         <motion.div key={d.id} layout initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .9 }}>
-                          <DealCard d={d} company={company(d.companyId)} onDown={start(d)} dragging={drag?.id === d.id} pressing={pressing === d.id}
+                          <DealCard d={d} company={company(d.companyId)} owner={member(d.owner)} onDown={start(d)} dragging={drag?.id === d.id} pressing={pressing === d.id}
                             onTap={() => { if (!justDragged.current) openDeal(d.id) }} />
                         </motion.div>
                       ))}
@@ -146,7 +146,7 @@ export default function Pipeline({ openNewDeal }) {
 
       {dragged && (
         <div className="pointer-events-none fixed z-50" style={{ left: drag.x - drag.ox, top: drag.y - drag.oy, width: drag.w }}>
-          <DealCard d={dragged} company={company(dragged.companyId)} ghost />
+          <DealCard d={dragged} company={company(dragged.companyId)} owner={member(dragged.owner)} ghost />
         </div>
       )}
     </div>

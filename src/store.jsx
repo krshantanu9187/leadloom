@@ -5,20 +5,45 @@ const KEY = 'leadloom-v1'
 const OLD_KEYS = ['kernel-crm-v1'] // earlier name; data is carried over once
 const Ctx = createContext(null)
 
-const fresh = () => ({
-  deals: seed.deals, tasks: seed.tasks, companies: seed.companies,
-  contacts: seed.contacts, inbox: seed.inbox,
+const defaultSettings = () => ({ quota: seed.QUOTA, stageLabels: {} })
+
+// Sample data you can load from Settings
+const demo = (keep = {}) => ({
+  deals: seed.deals, tasks: seed.tasks, companies: seed.companies, contacts: seed.contacts, inbox: seed.inbox,
+  history: seed.history,
+  team: keep.team || seed.team,
+  settings: keep.settings || defaultSettings(),
 })
+
+// An empty CRM that keeps your profile, team and settings
+const empty = (keep = {}) => ({
+  deals: [], tasks: [], companies: [], contacts: [], inbox: [],
+  history: [0, 0, 0, 0, 0],
+  team: keep.team || seed.team,
+  settings: keep.settings || defaultSettings(),
+})
+
+// Fill in anything an older save (or a backup file) is missing
+function normalise(s) {
+  if (!s || !Array.isArray(s.deals)) return null
+  const team = Array.isArray(s.team) && s.team.some((m) => m.you) ? s.team : seed.team
+  return {
+    deals: s.deals.map((d) => (d.owner === 'MB' ? { ...d, owner: 'SH' } : d)), // 'MB' was an earlier owner code
+    tasks: s.tasks || [], companies: s.companies || [], contacts: s.contacts || [], inbox: s.inbox || [],
+    history: Array.isArray(s.history) && s.history.length === 5 ? s.history : seed.history,
+    team,
+    settings: { ...defaultSettings(), ...(s.settings || {}), stageLabels: { ...(s.settings?.stageLabels || {}) } },
+  }
+}
 
 function load() {
   try {
     let raw = localStorage.getItem(KEY)
     if (!raw) for (const k of OLD_KEYS) { raw = localStorage.getItem(k); if (raw) break }
-    const s = JSON.parse(raw)
-    // older saves used 'MB' (Mr Bobo) as the owner code; it is now 'SH' (Shaan)
-    if (s && s.deals) return { ...s, deals: s.deals.map((d) => (d.owner === 'MB' ? { ...d, owner: 'SH' } : d)) }
+    const s = normalise(JSON.parse(raw))
+    if (s) return s
   } catch { /* ignore */ }
-  return fresh()
+  return demo()
 }
 
 const uid = (p) => p + Math.random().toString(36).slice(2, 8)
@@ -29,9 +54,10 @@ export function StoreProvider({ children }) {
 
   const api = useMemo(() => {
     const patch = (k, fn) => setState((s) => ({ ...s, [k]: fn(s[k]) }))
+    const youId = (s) => s.team.find((m) => m.you)?.id
     return {
       moveDeal: (id, stage) => patch('deals', (ds) => ds.map((x) => (x.id === id ? { ...x, stage } : x))),
-      addDeal: (deal) => patch('deals', (ds) => [{ id: uid('d'), owner: 'SH', stage: 'lead', ...deal }, ...ds]),
+      addDeal: (deal) => setState((s) => ({ ...s, deals: [{ id: uid('d'), owner: youId(s), stage: 'lead', ...deal }, ...s.deals] })),
       removeDeal: (id) => patch('deals', (ds) => ds.filter((x) => x.id !== id)),
       addTask: (task) => patch('tasks', (ts) => [{ id: uid('t'), done: false, priority: 'med', companyId: null, ...task }, ...ts]),
       toggleTask: (id) => patch('tasks', (ts) => ts.map((x) => (x.id === id ? { ...x, done: !x.done } : x))),
@@ -54,21 +80,54 @@ export function StoreProvider({ children }) {
       readMail: (id, unread = false) => patch('inbox', (ms) => ms.map((m) => (m.id === id ? { ...m, unread } : m))),
       replyMail: (id, text) => patch('inbox', (ms) => ms.map((m) => (m.id === id
         ? { ...m, unread: false, replies: [...(m.replies || []), { text, time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }] } : m))),
-      reset: () => setState(fresh()),
+      logMail: (m) => patch('inbox', (ms) => [{ id: uid('m'), unread: true, time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), ...m }, ...ms]),
+      removeMail: (id) => patch('inbox', (ms) => ms.filter((m) => m.id !== id)),
+
+      // team & profile
+      addMember: (m) => { const id = uid('u'); patch('team', (t) => [...t, { id, role: '', ...m }]); return id },
+      updateMember: (id, p) => patch('team', (t) => t.map((m) => (m.id === id ? { ...m, ...p } : m))),
+      removeMember: (id) => setState((s) => {
+        const me = youId(s)
+        if (id === me) return s
+        return { ...s, team: s.team.filter((m) => m.id !== id), deals: s.deals.map((d) => (d.owner === id ? { ...d, owner: me } : d)) }
+      }),
+
+      // settings
+      setQuota: (q) => patch('settings', (st) => ({ ...st, quota: Math.max(0, Number(q) || 0) })),
+      setStageLabel: (id, label) => patch('settings', (st) => ({ ...st, stageLabels: { ...st.stageLabels, [id]: label } })),
+      resetStageLabels: () => patch('settings', (st) => ({ ...st, stageLabels: {} })),
+
+      // data
+      startFresh: () => setState((s) => empty({ team: s.team, settings: s.settings })),
+      loadDemo: () => setState((s) => demo({ team: s.team, settings: s.settings })),
+      importData: (obj) => { const s = normalise(obj); if (s) setState(s); return !!s },
     }
   }, [])
 
   const company = (id) => state.companies.find((c) => c.id === id)
-  return <Ctx.Provider value={{ ...state, ...api, company }}>{children}</Ctx.Provider>
+  const member = (id) => state.team.find((m) => m.id === id)
+  const me = state.team.find((m) => m.you) || state.team[0]
+  const stages = seed.STAGES.map((s) => ({ ...s, label: (state.settings.stageLabels[s.id] || '').trim() || s.label }))
+  const stage = (id) => stages.find((s) => s.id === id) || stages[0]
+  return <Ctx.Provider value={{ ...state, ...api, company, member, me, stages, stage }}>{children}</Ctx.Provider>
 }
 
 export const useStore = () => useContext(Ctx)
 
+export const plural = (n, word, many = word + 's') => `${n} ${n === 1 ? word : many}`
+
+export const initials = (name = '') => {
+  const w = name.trim().split(/\s+/).filter(Boolean)
+  if (!w.length) return '?'
+  return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[1][0]).toUpperCase()
+}
+
 export const money = (n, short = true) => {
+  n = Number(n) || 0
   if (!short) return '₹' + Math.round(n).toLocaleString('en-IN')
   if (n >= 1e6) return '₹' + (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'
   if (n >= 1e3) return '₹' + (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k'
-  return '₹' + n
+  return '₹' + Math.round(n)
 }
 
 export const today = () => seed.isoLocal(new Date())

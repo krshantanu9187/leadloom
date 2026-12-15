@@ -1,42 +1,45 @@
 import { motion } from 'framer-motion'
 import { IndianRupee, Briefcase, TrendingUp, Activity, ArrowUpRight } from 'lucide-react'
 import { useStore, money, dayDiff } from '../store'
-import { revenue, QUOTA, STAGES } from '../data'
 import { Paper, StatCard, PageTitle } from '../components/ui'
 import { useUI } from '../ui'
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening' }
 const NOTE = ['#FBE58C', '#CFE6B8', '#F7C9C0', '#C9DDF0']
 
-function Spark({ seed }) {
-  const pts = Array.from({ length: 9 }, (_, i) => 16 - Math.abs(Math.sin(seed * 3 + i * 0.9)) * 12 - i * 0.6)
+function Spark({ values }) {
+  const mx = Math.max(1, ...values)
+  const pts = values.map((v) => 18 - (v / mx) * 15)
   return (
     <svg viewBox="0 0 80 20" className="mt-3 h-6 w-full">
-      <polyline fill="none" stroke="#8B7B6B" strokeWidth="1.3" points={pts.map((y, i) => `${i * 10},${y}`).join(' ')} />
+      <polyline fill="none" stroke="#8B7B6B" strokeWidth="1.3" points={pts.map((y, i) => `${(i * 80) / (pts.length - 1)},${y}`).join(' ')} />
     </svg>
   )
 }
 
-function RevenueChart() {
+function RevenueChart({ data, target }) {
   const W = 520, H = 170, P = 28
-  const max = 190, x = (i) => P + (i * (W - P * 2)) / (revenue.length - 1), y = (v) => H - P - (v / max) * (H - P * 2)
-  const line = (k) => revenue.map((r, i) => `${i ? 'L' : 'M'}${x(i)},${y(r[k])}`).join(' ')
-  const area = line('actual') + ` L${x(revenue.length - 1)},${H - P} L${x(0)},${H - P} Z`
+  const top = Math.max(target, ...data.map((r) => r.actual), 10) * 1.15
+  const step = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000].find((v) => v * 4 >= top) || Math.ceil(top / 4)
+  const max = step * 4, ticks = [0, step, step * 2, step * 3]
+  const x = (i) => P + (i * (W - P * 2)) / (data.length - 1), y = (v) => H - P - (v / max) * (H - P * 2)
+  const line = data.map((r, i) => `${i ? 'L' : 'M'}${x(i)},${y(r.actual)}`).join(' ')
+  const area = line + ` L${x(data.length - 1)},${H - P} L${x(0)},${H - P} Z`
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
       <defs>
         <linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3A6B52" stopOpacity=".28" /><stop offset="1" stopColor="#3A6B52" stopOpacity="0" /></linearGradient>
       </defs>
-      {[0, 50, 100, 150].map((v) => (
+      {ticks.map((v) => (
         <g key={v}><line x1={P} x2={W - P} y1={y(v)} y2={y(v)} stroke="#D9CCB8" strokeDasharray="3 4" />
           <text x={4} y={y(v) + 3} fontSize="9" fill="#8B7B6B">{v}k</text></g>
       ))}
       <motion.path d={area} fill="url(#ar)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .6 }} />
-      <motion.path d={line('target')} fill="none" stroke="#D4A548" strokeWidth="2" strokeDasharray="5 5"
+      <motion.line x1={P} x2={W - P} y1={y(target)} y2={y(target)} stroke="#D4A548" strokeWidth="2" strokeDasharray="5 5"
         initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
-      <motion.path d={line('actual')} fill="none" stroke="#2A4F3C" strokeWidth="2.6" strokeLinecap="round"
+      <motion.path d={line} fill="none" stroke="#2A4F3C" strokeWidth="2.6" strokeLinecap="round"
         initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
-      {revenue.map((r, i) => (
+      {data.map((r, i) => (
         <g key={r.m}>
           <circle cx={x(i)} cy={y(r.actual)} r="3.5" fill="#FBF7EF" stroke="#2A4F3C" strokeWidth="2" />
           <text x={x(i)} y={H - 8} fontSize="10" textAnchor="middle" fill="#8B7B6B">{r.m}</text>
@@ -74,7 +77,7 @@ function Gauge({ pct }) {
 }
 
 export default function Dashboard({ setPage }) {
-  const { deals, tasks, company } = useStore()
+  const { deals, tasks, companies, company, settings, history, me, stages, stage } = useStore()
   const { openDeal } = useUI()
   const open = deals.filter((d) => d.stage !== 'won')
   const won = deals.filter((d) => d.stage === 'won')
@@ -82,19 +85,34 @@ export default function Dashboard({ setPage }) {
   const openV = open.reduce((a, d) => a + d.value, 0)
   const closing = open.filter((d) => dayDiff(d.close) <= 7).sort((a, b) => a.close.localeCompare(b.close))
   const due = tasks.filter((t) => !t.done && dayDiff(t.due) <= 0)
-  const winRate = Math.round((won.length / deals.length) * 100)
+  const winRate = deals.length ? Math.round((won.length / deals.length) * 100) : 0
+  const avgDeal = deals.length ? deals.reduce((a, d) => a + d.value, 0) / deals.length : 0
   const top = [...open].sort((a, b) => b.value - a.value)[0]
+  const quota = settings.quota
+  const quotaPct = quota ? Math.round((wonV / quota) * 100) : 0
+
+  // chart: 5 past months from history + this month's won deals (live)
+  const now = new Date(), ym = (t) => `${t.getFullYear()}-${t.getMonth()}`
+  const thisMonthWon = won.filter((d) => ym(new Date(d.close + 'T00:00')) === ym(now)).reduce((a, d) => a + d.value, 0)
+  const chart = [...history, Math.round(thisMonthWon / 1000)].map((v, i) => {
+    const t = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1)
+    return { m: t.toLocaleDateString('en-US', { month: 'short' }), actual: v }
+  })
+  const prevM = chart[4].actual, curM = chart[5].actual
+  const monthTrend = prevM > 0 ? Math.round(((curM - prevM) / prevM) * 1000) / 10 : null
+  const newestCo = companies[companies.length - 1]
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 
   const notes = [
-    { t: `${closing.length} deals to close`, b: closing.slice(0, 2).map((d) => company(d.companyId)?.name).join(' & ') + ' this week', go: 'pipeline' },
-    { t: 'Green Delivery', b: 'Kick-off went great, send the onboarding pack', go: 'companies' },
-    { t: `${due.length} tasks slipping`, b: due[0] ? due[0].text : 'All clear!', go: 'tasks' },
-    { t: `${money(top?.value || 0)} in play`, b: top ? `${top.title} is the biggest open deal` : '', go: 'pipeline' },
+    { t: `${plural(closing.length, 'deal')} to close`, b: closing.length ? closing.slice(0, 2).map((d) => company(d.companyId)?.name || d.title).join(' & ') + ' this week' : 'Nothing due this week', go: 'pipeline' },
+    { t: newestCo ? newestCo.name : 'No companies yet', b: newestCo ? `Newest account · ${newestCo.industry || 'Account'}` : 'Add your first company file', go: 'companies' },
+    { t: `${plural(due.length, 'task')} slipping`, b: due[0] ? due[0].text : 'All clear!', go: 'tasks' },
+    { t: `${money(top?.value || 0)} in play`, b: top ? `${top.title} is the biggest open deal` : 'Add a deal to get started', go: 'pipeline' },
   ]
 
   return (
     <div>
-      <PageTitle title={greet() + ','} accent="Shaan" sub={`${open.length} open deals · ${money(openV)} in pipeline · ${due.length} tasks need attention`}
+      <PageTitle title={greet() + ','} accent={me.name} sub={`${open.length} open deals · ${money(openV)} in pipeline · ${due.length} tasks need attention`}
         right={<button onClick={() => setPage('pipeline')} className="forest-btn rounded-xl px-4 py-2 text-sm font-medium text-white">View pipeline</button>} />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -111,10 +129,10 @@ export default function Dashboard({ setPage }) {
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard icon={IndianRupee} label="Revenue won" value={money(wonV)} trend={12.4} sub="vs last quarter" delay={.1}><Spark seed={1} /></StatCard>
-        <StatCard icon={Briefcase} label="Open pipeline" value={money(openV)} trend={8.1} sub={`${open.length} deals`} delay={.15}><Spark seed={2} /></StatCard>
-        <StatCard icon={TrendingUp} label="Win rate" value={winRate + '%'} trend={3.2} sub="last 90 days" delay={.2}><Spark seed={3} /></StatCard>
-        <StatCard icon={Activity} label="Avg deal size" value={money(deals.reduce((a, d) => a + d.value, 0) / deals.length)} trend={-1.8} sub="per account" delay={.25}><Spark seed={4} /></StatCard>
+        <StatCard icon={IndianRupee} label="Revenue won" value={money(wonV)} trend={monthTrend} sub={monthTrend == null ? `${plural(won.length, 'deal')} won` : 'this month vs last'} delay={.1}><Spark values={chart.map((r) => r.actual)} /></StatCard>
+        <StatCard icon={Briefcase} label="Open pipeline" value={money(openV)} sub={`${plural(open.length, 'open deal')}`} delay={.15} />
+        <StatCard icon={TrendingUp} label="Win rate" value={winRate + '%'} sub={`${won.length} of ${plural(deals.length, 'deal')} won`} delay={.2} />
+        <StatCard icon={Activity} label="Avg deal size" value={money(avgDeal)} sub="across all deals" delay={.25} />
       </div>
 
       <div className="mt-5 grid gap-4 xl:grid-cols-[1fr_300px]">
@@ -122,19 +140,19 @@ export default function Dashboard({ setPage }) {
           <div className="flex items-center justify-between">
             <div>
               <div className="font-serif text-lg">Revenue vs target</div>
-              <div className="text-xs text-muted">Last 6 months, in thousands</div>
+              <div className="text-xs text-muted">Won revenue per month, in thousands</div>
             </div>
             <div className="flex gap-3 text-[11px] text-muted">
               <span className="flex items-center gap-1"><i className="h-0.5 w-4 bg-forest-700" /> Actual</span>
-              <span className="flex items-center gap-1"><i className="h-0.5 w-4 border-t-2 border-dashed border-gold-500" /> Target</span>
+              <span className="flex items-center gap-1"><i className="h-0.5 w-4 border-t-2 border-dashed border-gold-500" /> Monthly target</span>
             </div>
           </div>
-          <RevenueChart />
+          <RevenueChart data={chart} target={Math.round(quota / 3 / 1000)} />
         </Paper>
         <Paper hover={false} className="p-5">
           <div className="font-serif text-lg">Your quota</div>
-          <div className="text-xs text-muted">{money(wonV)} of {money(QUOTA)} this quarter</div>
-          <Gauge pct={Math.round((wonV / QUOTA) * 100)} />
+          <div className="text-xs text-muted">{money(wonV)} of {money(quota)} this quarter</div>
+          <Gauge pct={quotaPct} />
         </Paper>
       </div>
 
@@ -146,7 +164,7 @@ export default function Dashboard({ setPage }) {
           </div>
           {closing.length === 0 && <p className="font-hand text-xl text-muted">Nothing closing this week.</p>}
           {closing.map((d) => {
-            const st = STAGES.find((s) => s.id === d.stage)
+            const st = stage(d.stage)
             return (
               <button key={d.id} onClick={() => openDeal(d.id)} className="flex w-full items-center gap-3 border-b border-dashed border-[#DCCFBC] py-2.5 text-left last:border-0 hover:bg-gold-300/10">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: st.color }} />
@@ -167,9 +185,9 @@ export default function Dashboard({ setPage }) {
             <div className="font-serif text-lg">Pipeline by stage</div>
             <span className="text-xs text-muted">{money(deals.reduce((a, d) => a + d.value, 0))} total</span>
           </div>
-          {STAGES.map((s) => {
+          {stages.map((s) => {
             const v = deals.filter((d) => d.stage === s.id).reduce((a, d) => a + d.value, 0)
-            const max = Math.max(...STAGES.map((x) => deals.filter((d) => d.stage === x.id).reduce((a, d) => a + d.value, 0)))
+            const max = Math.max(1, ...stages.map((x) => deals.filter((d) => d.stage === x.id).reduce((a, d) => a + d.value, 0)))
             return (
               <button key={s.id} onClick={() => setPage('pipeline')} className="mb-3 block w-full text-left">
                 <div className="mb-1 flex justify-between text-xs"><span>{s.label}</span><span className="text-muted">{money(v)}</span></div>

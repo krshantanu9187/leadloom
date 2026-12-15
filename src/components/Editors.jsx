@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Trash2, Trophy, Plus, Mail, Phone } from 'lucide-react'
 import { useStore, money, dayDiff, fmtDate } from '../store'
-import { STAGES, isoLocal } from '../data'
+import { isoLocal } from '../data'
 import { useUI, copyText } from '../ui'
 import { Modal, Field, inputCls, Avatar } from './ui'
 
-const OWNERS = [['SH', 'Shaan'], ['JM', 'Julian'], ['CH', 'Caleb']]
 
 /** Create or edit a deal. `target` = { id } to edit, { preset } to create. */
 export function DealModal({ target, onClose }) {
-  const { deals, companies, addDeal, updateDeal, removeDeal } = useStore()
+  const { deals, companies, addDeal, updateDeal, removeDeal, team, me, stages } = useStore()
   const { toast } = useUI()
   const editing = target?.id ? deals.find((d) => d.id === target.id) : null
-  const blank = () => ({ title: '', companyId: companies[0]?.id || '', value: '', stage: 'lead', owner: 'SH',
+  const blank = () => ({ title: '', companyId: companies[0]?.id || '', value: '', stage: 'lead', owner: me.id,
     close: isoLocal(new Date(Date.now() + 14 * 864e5)), ...(target?.preset || {}) })
   const [f, setF] = useState(blank)
   const [confirm, setConfirm] = useState(false)
@@ -30,17 +29,18 @@ export function DealModal({ target, onClose }) {
         <Field label="Deal name"><input autoFocus={!editing} className={inputCls} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Annual licence" required /></Field>
         <Field label="Company">
           <select className={inputCls} value={f.companyId} onChange={(e) => setF({ ...f, companyId: e.target.value })}>
+            <option value="">No company</option>
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Value (₹)"><input type="number" inputMode="numeric" min="0" className={inputCls} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} placeholder="25000" /></Field>
           <Field label="Close date"><input type="date" className={inputCls} value={f.close} onChange={(e) => setF({ ...f, close: e.target.value })} /></Field>
-          <Field label="Owner"><select className={inputCls} value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })}>{OWNERS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Field>
-          <Field label="Stage"><select className={inputCls} value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })}>{STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
+          <Field label="Owner"><select className={inputCls} value={f.owner} onChange={(e) => setF({ ...f, owner: e.target.value })}>{team.map((m) => <option key={m.id} value={m.id}>{m.name}{m.you ? ' (you)' : ''}</option>)}</select></Field>
+          <Field label="Stage"><select className={inputCls} value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })}>{stages.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
         </div>
         <div className="mb-3 flex flex-wrap gap-1.5">
-          {STAGES.map((s) => (
+          {stages.map((s) => (
             <button type="button" key={s.id} onClick={() => setF({ ...f, stage: s.id })}
               className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${f.stage === s.id ? 'text-white' : 'cream-btn text-muted'}`}
               style={f.stage === s.id ? { background: s.color } : undefined}>{s.label}</button>
@@ -65,7 +65,7 @@ export function DealModal({ target, onClose }) {
 
 /** Company file: details, health/tier editing, its deals, contacts and tasks. */
 export function CompanyModal({ id, onClose }) {
-  const { companies, deals, contacts, tasks, updateCompany, removeCompany } = useStore()
+  const { companies, deals, contacts, tasks, updateCompany, removeCompany, stage } = useStore()
   const { openDeal, toast, go } = useUI()
   const c = companies.find((x) => x.id === id)
   const [confirm, setConfirm] = useState(false)
@@ -92,9 +92,9 @@ export function CompanyModal({ id, onClose }) {
         {cd.length === 0 && <p className="font-hand text-lg text-muted">No deals yet.</p>}
         {cd.map((d) => (
           <button key={d.id} onClick={() => openDeal(d.id)} className="inset-field flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: STAGES.find((s) => s.id === d.stage).color }} />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: stage(d.stage).color }} />
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{d.title}</span>
-            <span className="text-xs text-muted">{STAGES.find((s) => s.id === d.stage).label}</span>
+            <span className="text-xs text-muted">{stage(d.stage).label}</span>
             <span className="font-serif">{money(d.value)}</span>
           </button>
         ))}

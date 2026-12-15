@@ -71,9 +71,13 @@ export const inbox = [
   { id: 'm4', from: 'Noah Kim', subject: 'Re: Brand portal', preview: 'Budget is tight this quarter, could we revisit pricing tiers?', time: 'Mon', unread: false },
 ]
 
-export const revenue = [
-  { m: 'Jul', actual: 118, target: 120 }, { m: 'Aug', actual: 132, target: 125 }, { m: 'Sep', actual: 124, target: 130 },
-  { m: 'Oct', actual: 151, target: 135 }, { m: 'Nov', actual: 163, target: 140 }, { m: 'Dec', actual: 171, target: 150 },
-]
+// Won revenue (in thousands of ₹) for the 5 months before this one; the current month is live.
+export const history = [58, 71, 64, 82, 90]
 
 export const QUOTA = 220000
+
+export const team = [
+  { id: 'SH', name: 'Shaan', role: 'Sales Director', you: true },
+  { id: 'JM', name: 'Julian', role: 'Account Executive' },
+  { id: 'CH', name: 'Caleb', role: 'Account Executive' },
+]

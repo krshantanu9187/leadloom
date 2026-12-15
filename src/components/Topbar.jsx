@@ -6,7 +6,7 @@ import { useStore, money } from '../store'
 import { Avatar } from './ui'
 
 export default function Topbar({ setPage, onMenu, onQuickAdd }) {
-  const { companies, deals, contacts, inbox, company, reset } = useStore()
+  const { companies, deals, contacts, inbox, company, me } = useStore()
   const { openDeal, openCompany, toast } = useUI()
   const [prof, setProf] = useState(false)
   const [q, setQ] = useState('')
@@ -76,10 +76,10 @@ export default function Topbar({ setPage, onMenu, onQuickAdd }) {
       </button>
       <div className="relative">
         <button onClick={() => setProf((v) => !v)} onBlur={() => setTimeout(() => setProf(false), 200)} className="flex items-center gap-2 rounded-full pl-1 pr-1 sm:pr-2" aria-label="Profile menu">
-          <Avatar name="Shaan" size={34} />
+          <Avatar name={me.name} size={34} />
           <div className="hidden text-left leading-tight sm:block">
-            <div className="text-[13px] font-semibold">Shaan</div>
-            <div className="text-[10px] text-muted">Sales Director</div>
+            <div className="max-w-[140px] truncate text-[13px] font-semibold">{me.name}</div>
+            <div className="max-w-[140px] truncate text-[10px] text-muted">{me.role}</div>
           </div>
           <ChevronDown size={14} className="hidden text-muted sm:block" />
         </button>
@@ -87,9 +87,9 @@ export default function Topbar({ setPage, onMenu, onQuickAdd }) {
           {prof && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
               className="paper absolute right-0 top-12 w-52 overflow-hidden rounded-xl py-1 text-sm">
-              <div className="border-b border-dashed border-[#E3D7C4] px-3 py-2"><div className="font-semibold">Shaan</div><div className="text-xs text-muted">Sales Director</div></div>
-              {[[Inbox, 'Inbox', () => setPage('inbox')], [Settings, 'Settings', () => setPage('prefs')],
-                [RotateCcw, 'Reset demo data', () => { reset(); toast('Demo data restored') }]].map(([I, l, fn]) => (
+              <div className="border-b border-dashed border-[#E3D7C4] px-3 py-2"><div className="truncate font-semibold">{me.name}</div><div className="truncate text-xs text-muted">{me.role}</div></div>
+              {[[Inbox, 'Inbox', () => setPage('inbox')], [Settings, 'Profile & team', () => setPage('prefs')],
+                [RotateCcw, 'Data & reset', () => setPage('prefs')]].map(([I, l, fn]) => (
                 <button key={l} onMouseDown={(e) => e.preventDefault()} onClick={() => { fn(); setProf(false) }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-gold-300/20"><I size={14} className="text-muted" />{l}</button>
               ))}
             </motion.div>

@@ -3,7 +3,6 @@ import {
   LayoutDashboard, Kanban, Inbox, Users, Building2, SquareCheck, Calendar, FileText, ChartBar, Settings,
 } from 'lucide-react'
 import { useStore, money } from '../store'
-import { QUOTA } from '../data'
 
 export const NAV = [
   { group: 'Workspace', items: [
@@ -25,13 +24,14 @@ export const NAV = [
 ]
 
 export default function Sidebar({ page, setPage, open, onClose }) {
-  const { inbox, tasks, deals } = useStore()
+  const { inbox, tasks, deals, settings } = useStore()
   const badges = {
     inbox: inbox.filter((m) => m.unread).length,
     tasks: tasks.filter((t) => !t.done).length,
   }
   const won = deals.filter((d) => d.stage === 'won').reduce((a, d) => a + d.value, 0)
-  const pct = Math.min(100, Math.round((won / QUOTA) * 100))
+  const quota = settings.quota
+  const pct = quota ? Math.min(100, Math.round((won / quota) * 100)) : 0
 
   return (
     <>
@@ -70,7 +70,7 @@ export default function Sidebar({ page, setPage, open, onClose }) {
           <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#C9AE90]">
             <span>Quarter quota</span><span>{pct}%</span>
           </div>
-          <div className="mt-1 font-serif text-lg">{money(won)} <span className="text-xs text-[#C9AE90]">/ {money(QUOTA)}</span></div>
+          <div className="mt-1 font-serif text-lg">{money(won)} <span className="text-xs text-[#C9AE90]">/ {money(quota)}</span></div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/30">
             <motion.div className="h-full rounded-full bg-gradient-to-r from-gold-300 to-gold-500" initial={{ width: 0 }} animate={{ width: pct + '%' }} transition={{ duration: 1 }} />
           </div>

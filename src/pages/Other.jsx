@@ -1,31 +1,40 @@
 import { useRef, useState } from 'react'
-import { useUI, copyText } from '../ui'
+import { useUI, copyText, saveFile } from '../ui'
 import { motion } from 'framer-motion'
-import { Mail, Phone, ChevronLeft, ChevronRight, RotateCcw, FileText, ChartBar, Plus, Trash2, Send, Building2, Check } from 'lucide-react'
+import { Mail, Phone, ChevronLeft, ChevronRight, RotateCcw, FileText, ChartBar, Plus, Trash2, Send, Building2, Check, Download, Upload } from 'lucide-react'
 import { useStore, money, today, fmtDate } from '../store'
-import { STAGES, isoLocal } from '../data'
+import { isoLocal } from '../data'
 import { Paper, PageTitle, Avatar, Modal, Field, inputCls } from '../components/ui'
 
 export function InboxPage() {
-  const { inbox, readMail, replyMail } = useStore()
+  const { inbox, readMail, replyMail, logMail, removeMail, me } = useStore()
   const { toast } = useUI()
   const [sel, setSel] = useState(inbox[0]?.id)
   const [reply, setReply] = useState('')
   const detail = useRef(null)
-  const m = inbox.find((x) => x.id === sel)
+  const m = inbox.find((x) => x.id === sel) || inbox[0]
   const pick = (id) => {
     setSel(id); readMail(id); setReply('')
     setTimeout(() => { if (window.innerWidth < 1024) detail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 50)
   }
   const send = (e) => { e.preventDefault(); if (!reply.trim()) return; replyMail(m.id, reply.trim()); setReply(''); toast('Reply sent') }
+  const [logOpen, setLogOpen] = useState(false)
+  const [lf, setLf] = useState({ from: '', subject: '', preview: '' })
+  const saveLog = (e) => {
+    e.preventDefault(); if (!lf.from.trim() || !lf.preview.trim()) return
+    logMail({ from: lf.from.trim(), subject: lf.subject.trim() || '(no subject)', preview: lf.preview.trim(), body: true })
+    setLf({ from: '', subject: '', preview: '' }); setLogOpen(false); setSel(null); toast('Message logged')
+  }
   return (
     <div>
-      <PageTitle title="Inbox" sub={`${inbox.filter((x) => x.unread).length} unread · tap a message to read and reply`} />
+      <PageTitle title="Inbox" sub={`${inbox.filter((x) => x.unread).length} unread · tap a message to read and reply`}
+        right={<button onClick={() => setLogOpen(true)} className="forest-btn flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-white"><Plus size={15} /> Log message</button>} />
+      {inbox.length === 0 && <p className="mt-10 text-center font-hand text-2xl text-muted">No messages yet. Log one from a client to keep track.</p>}
       <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
         <Paper hover={false} className="overflow-hidden">
           {inbox.map((x) => (
             <button key={x.id} onClick={() => pick(x.id)}
-              className={`flex w-full gap-3 border-b border-dashed border-[#E3D7C4] p-4 text-left last:border-0 ${sel === x.id ? 'bg-gold-300/20' : 'hover:bg-gold-300/10'}`}>
+              className={`flex w-full gap-3 border-b border-dashed border-[#E3D7C4] p-4 text-left last:border-0 ${m?.id === x.id ? 'bg-gold-300/20' : 'hover:bg-gold-300/10'}`}>
               <Avatar name={x.from} size={32} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2"><span className={`truncate text-sm ${x.unread ? 'font-bold' : ''}`}>{x.from}</span><span className="shrink-0 text-[10px] text-muted">{x.time}</span></div>
@@ -41,9 +50,14 @@ export function InboxPage() {
             <Paper hover={false} className="p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0"><div className="font-serif text-2xl">{m.subject}</div><div className="mt-1 text-xs text-muted">From {m.from} · {m.time}</div></div>
-                <button onClick={() => { readMail(m.id, true); toast('Marked unread') }} className="cream-btn rounded-lg px-3 py-1.5 text-xs">Mark unread</button>
+                <div className="flex gap-2">
+                  <button onClick={() => { readMail(m.id, true); toast('Marked unread') }} className="cream-btn rounded-lg px-3 py-1.5 text-xs">Mark unread</button>
+                  <button onClick={() => { removeMail(m.id); setSel(null); toast('Message deleted') }} aria-label="Delete message" className="cream-btn grid h-8 w-8 place-items-center rounded-lg text-brick"><Trash2 size={13} /></button>
+                </div>
               </div>
-              <p className="mt-5 font-hand text-[22px] leading-8 text-ink/85">Hi Shaan,<br /><br />{m.preview} Let me know what works for you.<br /><br />Best,<br />{m.from.split(' ')[0]}</p>
+              {m.body
+                ? <p className="mt-5 whitespace-pre-wrap font-hand text-[22px] leading-8 text-ink/85">{m.preview}</p>
+                : <p className="mt-5 font-hand text-[22px] leading-8 text-ink/85">Hi {me.name},<br /><br />{m.preview} Let me know what works for you.<br /><br />Best,<br />{m.from.split(' ')[0]}</p>}
               {(m.replies || []).map((r, i) => (
                 <div key={i} className="ml-auto mt-4 max-w-[85%] rounded-2xl rounded-br-sm bg-forest-500/15 px-4 py-2.5">
                   <div className="whitespace-pre-wrap text-sm">{r.text}</div>
@@ -60,6 +74,14 @@ export function InboxPage() {
           </div>
         )}
       </div>
+      <Modal open={logOpen} onClose={() => setLogOpen(false)} title="Log a message">
+        <form onSubmit={saveLog}>
+          <Field label="From"><input required className={inputCls} value={lf.from} onChange={(e) => setLf({ ...lf, from: e.target.value })} placeholder="Client name" /></Field>
+          <Field label="Subject"><input className={inputCls} value={lf.subject} onChange={(e) => setLf({ ...lf, subject: e.target.value })} placeholder="Pricing question" /></Field>
+          <Field label="Message"><textarea required rows={4} className={inputCls + ' resize-none'} value={lf.preview} onChange={(e) => setLf({ ...lf, preview: e.target.value })} placeholder="Paste or type what they said…" /></Field>
+          <button className="forest-btn mt-1 w-full rounded-xl py-3 text-sm font-semibold text-white">Save to inbox</button>
+        </form>
+      </Modal>
     </div>
   )
 }
@@ -70,11 +92,11 @@ export function ContactsPage() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [del, setDel] = useState(null)
-  const [f, setF] = useState({ name: '', role: '', companyId: companies[0]?.id || '', email: '', phone: '' })
+  const [f, setF] = useState({ name: '', role: '', companyId: '', email: '', phone: '' })
   const list = contacts.filter((c) => (c.name + c.role + (company(c.companyId)?.name || '')).toLowerCase().includes(q.toLowerCase()))
   const save = (e) => {
     e.preventDefault(); if (!f.name.trim()) return
-    addContact({ ...f, name: f.name.trim() }); setOpen(false); setF({ name: '', role: '', companyId: companies[0]?.id || '', email: '', phone: '' }); toast('Contact added')
+    addContact({ ...f, name: f.name.trim() }); setOpen(false); setF({ name: '', role: '', companyId: '', email: '', phone: '' }); toast('Contact added')
   }
   const copy = async (v, what) => toast((await copyText(v)) ? `${what} copied` : v)
   return (
@@ -107,7 +129,7 @@ export function ContactsPage() {
           <Field label="Name"><input autoFocus required className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Neha Verma" /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Role"><input className={inputCls} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} placeholder="Head of Ops" /></Field>
-            <Field label="Company"><select className={inputCls} value={f.companyId} onChange={(e) => setF({ ...f, companyId: e.target.value })}>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+            <Field label="Company"><select className={inputCls} value={f.companyId} onChange={(e) => setF({ ...f, companyId: e.target.value })}><option value="">No company</option>{companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
           </div>
           <Field label="Email"><input type="email" className={inputCls} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="neha@company.com" /></Field>
           <Field label="Phone"><input type="tel" className={inputCls} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="+91 98xxx xxxxx" /></Field>
@@ -119,7 +141,7 @@ export function ContactsPage() {
 }
 
 export function CalendarPage() {
-  const { tasks, deals, addTask, toggleTask } = useStore()
+  const { tasks, deals, addTask, toggleTask, stage } = useStore()
   const { openDeal, toast } = useUI()
   const [off, setOff] = useState(0)
   const [day, setDay] = useState(null)
@@ -147,7 +169,7 @@ export function CalendarPage() {
             if (!d) return <div key={i} />
             const k = iso(d), isToday = k === today()
             const ev = [...tasks.filter((t) => t.due === k && !t.done).map((t) => ({ t: t.text, c: '#FBE58C' })),
-              ...deals.filter((x) => x.close === k).map((x) => ({ t: x.title, c: STAGES.find((s) => s.id === x.stage).color + '55' }))]
+              ...deals.filter((x) => x.close === k).map((x) => ({ t: x.title, c: stage(x.stage).color + '55' }))]
             return (
               <button key={i} onClick={() => setDay(k)} className={`inset-field min-h-[64px] rounded-lg p-1 text-left sm:min-h-[92px] sm:p-1.5 ${isToday ? 'ring-2 ring-gold-500' : ''}`}>
                 <div className={`text-xs ${isToday ? 'font-bold text-forest-700' : 'text-muted'}`}>{d}</div>
@@ -176,7 +198,7 @@ export function CalendarPage() {
         ))}
         {dayDeals.map((x) => (
           <button key={x.id} onClick={() => { setDay(null); openDeal(x.id) }} className="flex w-full items-center gap-3 border-b border-dashed border-[#E3D7C4] py-2.5 text-left">
-            <span className="h-3 w-3 rounded-full" style={{ background: STAGES.find((s) => s.id === x.stage).color }} />
+            <span className="h-3 w-3 rounded-full" style={{ background: stage(x.stage).color }} />
             <span className="flex-1 text-sm">Deal closes: <b>{x.title}</b></span><span className="font-serif">{money(x.value)}</span>
           </button>
         ))}
@@ -238,18 +260,130 @@ export function ReportsPage() {
   )
 }
 
+function Confirm({ label, confirmLabel, onConfirm, danger, icon: Icon }) {
+  const [armed, setArmed] = useState(false)
+  if (armed) return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button onClick={() => { onConfirm(); setArmed(false) }} className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white ${danger ? 'bg-brick' : 'forest-btn'}`}>{confirmLabel}</button>
+      <button onClick={() => setArmed(false)} className="cream-btn rounded-xl px-4 py-2.5 text-sm">Cancel</button>
+    </div>
+  )
+  return <button onClick={() => setArmed(true)} className={`cream-btn flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm ${danger ? 'text-brick' : ''}`}>{Icon && <Icon size={14} />}{label}</button>
+}
+
+const Section = ({ title, sub, children }) => (
+  <Paper hover={false} className="min-w-0 p-5 sm:p-6">
+    <div className="font-serif text-xl">{title}</div>
+    {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
+    <div className="mt-4">{children}</div>
+  </Paper>
+)
+
 export function SettingsPage() {
-  const { reset } = useStore()
-  const [ok, setOk] = useState(false)
+  const { me, team, member, deals, updateMember, addMember, removeMember, stages, setStageLabel, resetStageLabels,
+    settings, setQuota, startFresh, loadDemo, importData, ...all } = useStore()
+  const { toast } = useUI()
+  const [nm, setNm] = useState({ name: '', role: '' })
+  const [del, setDel] = useState(null)
+  const fileRef = useRef(null)
+  const add = (e) => {
+    e.preventDefault(); if (!nm.name.trim()) return
+    addMember({ name: nm.name.trim(), role: nm.role.trim() }); setNm({ name: '', role: '' }); toast('Team member added')
+  }
+  const backup = () => {
+    const data = { app: 'leadloom', version: 1, savedAt: new Date().toISOString(), deals, team, settings,
+      tasks: all.tasks, companies: all.companies, contacts: all.contacts, inbox: all.inbox, history: all.history }
+    saveFile(`leadloom-backup-${today()}.json`, JSON.stringify(data, null, 2), 'application/json')
+    toast('Backup downloaded')
+  }
+  const restore = async (e) => {
+    const f = e.target.files?.[0]; e.target.value = ''
+    if (!f) return
+    try { toast(importData(JSON.parse(await f.text())) ? 'Backup restored' : 'That file is not a Leadloom backup') }
+    catch { toast('Could not read that file') }
+  }
   return (
     <div>
-      <PageTitle title="Settings" sub="Your data is saved in this browser (localStorage)" />
-      <Paper hover={false} className="max-w-lg p-6">
-        <div className="font-serif text-lg">Reset demo data</div>
-        <p className="mt-1 text-sm text-muted">Restores the original deals, tasks and companies.</p>
-        <button onClick={() => { reset(); setOk(true) }} className="cream-btn mt-4 flex items-center gap-2 rounded-xl px-4 py-2 text-sm"><RotateCcw size={14} /> Reset data</button>
-        {ok && <p className="mt-3 font-hand text-xl text-forest-700">Done, fresh start!</p>}
-      </Paper>
+      <PageTitle title="Settings" sub="Your profile, team and data. Everything saves in this browser." />
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <Section title="Your profile" sub="Shown in the top bar and on the dashboard greeting.">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Your name"><input data-profile-name className={inputCls + ' text-base'} value={me.name} onChange={(e) => updateMember(me.id, { name: e.target.value })} placeholder="Your name" /></Field>
+            <Field label="Role"><input className={inputCls + ' text-base'} value={me.role} onChange={(e) => updateMember(me.id, { role: e.target.value })} placeholder="Sales Director" /></Field>
+          </div>
+        </Section>
+
+        <Section title="Team" sub="People you can assign deals to. Removing someone moves their deals to you.">
+          <div className="space-y-2">
+            {team.map((m) => (
+              <div key={m.id} data-member={m.id} className="inset-field flex items-center gap-2 rounded-xl p-2">
+                <Avatar name={m.name || '?'} size={34} />
+                <input value={m.name} onChange={(e) => updateMember(m.id, { name: e.target.value })} aria-label="Name"
+                  className="min-w-0 flex-1 rounded-lg bg-white/50 px-2 py-1.5 text-base outline-none focus:bg-white" />
+                <input value={m.role} onChange={(e) => updateMember(m.id, { role: e.target.value })} aria-label="Role" placeholder="Role"
+                  className="hidden w-36 rounded-lg bg-white/50 px-2 py-1.5 text-sm outline-none focus:bg-white sm:block" />
+                <span className="w-14 shrink-0 text-center text-[10px] text-muted">{deals.filter((d) => d.owner === m.id).length} deals</span>
+                {m.you
+                  ? <span className="w-16 shrink-0 text-center text-[10px] font-semibold uppercase text-forest-700">You</span>
+                  : del === m.id
+                    ? <button onClick={() => { removeMember(m.id); setDel(null); toast(`${m.name || 'Member'} removed`) }} className="w-16 shrink-0 rounded-lg bg-brick py-1.5 text-xs font-semibold text-white">Remove</button>
+                    : <button onClick={() => setDel(m.id)} aria-label={`Remove ${m.name}`} className="grid w-16 shrink-0 place-items-center py-1.5 text-muted hover:text-brick"><Trash2 size={15} /></button>}
+              </div>
+            ))}
+          </div>
+          <form onSubmit={add} className="mt-3 flex flex-wrap gap-2">
+            <input data-new-member value={nm.name} onChange={(e) => setNm({ ...nm, name: e.target.value })} placeholder="New member name" className={inputCls + ' min-w-[140px] flex-1 text-base'} />
+            <input value={nm.role} onChange={(e) => setNm({ ...nm, role: e.target.value })} placeholder="Role (optional)" className={inputCls + ' min-w-[140px] flex-1 text-base'} />
+            <button disabled={!nm.name.trim()} className="forest-btn flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"><Plus size={15} /> Add</button>
+          </form>
+        </Section>
+
+        <Section title="Pipeline stages" sub="Rename the five stages to match how you sell.">
+          <div className="space-y-2">
+            {stages.map((st) => (
+              <div key={st.id} className="flex items-center gap-3">
+                <i className="h-3 w-3 shrink-0 rounded-full" style={{ background: st.color }} />
+                <input data-stage-label={st.id} value={settings.stageLabels[st.id] ?? st.label} onChange={(e) => setStageLabel(st.id, e.target.value)}
+                  className={inputCls + ' text-base'} placeholder={st.label} />
+              </div>
+            ))}
+          </div>
+          <button onClick={() => { resetStageLabels(); toast('Stage names restored') }} className="cream-btn mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-xs"><RotateCcw size={13} /> Default names</button>
+        </Section>
+
+        <Section title="Targets" sub="Used by the quota gauge, the sidebar and the monthly target line.">
+          <Field label="Quarterly quota (₹)">
+            <input data-quota type="number" inputMode="numeric" min="0" className={inputCls + ' text-base'} value={settings.quota} onChange={(e) => setQuota(e.target.value)} />
+          </Field>
+          <p className="text-xs text-muted">Monthly target = {money(Math.round(settings.quota / 3), false)}</p>
+        </Section>
+
+        <Section title="Your data" sub="Start clean for real use, or bring the sample data back to explore.">
+          <div className="space-y-4">
+            <div>
+              <div className="text-sm font-semibold">Start fresh</div>
+              <p className="mb-2 text-xs text-muted">Deletes every deal, task, company, contact and message. Your profile, team and settings stay.</p>
+              <Confirm label="Start fresh (empty CRM)" confirmLabel="Yes, delete everything" danger icon={Trash2}
+                onConfirm={() => { startFresh(); toast('Everything cleared, fresh start!') }} />
+            </div>
+            <div>
+              <div className="text-sm font-semibold">Load demo data</div>
+              <p className="mb-2 text-xs text-muted">Replaces your data with the sample deals, tasks and companies.</p>
+              <Confirm label="Load demo data" confirmLabel="Yes, load demo data" icon={RotateCcw}
+                onConfirm={() => { loadDemo(); toast('Demo data loaded') }} />
+            </div>
+            <div>
+              <div className="text-sm font-semibold">Backup</div>
+              <p className="mb-2 text-xs text-muted">Browser data can be wiped when you clear your history. Keep a backup file.</p>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={backup} className="cream-btn flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm"><Download size={14} /> Download backup</button>
+                <button onClick={() => fileRef.current?.click()} className="cream-btn flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm"><Upload size={14} /> Restore backup</button>
+                <input ref={fileRef} type="file" accept="application/json,.json" onChange={restore} className="hidden" data-restore />
+              </div>
+            </div>
+          </div>
+        </Section>
+      </div>
     </div>
   )
 }

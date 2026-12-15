@@ -12,3 +12,15 @@ export async function copyText(t) {
     document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok
   } catch { return false }
 }
+
+// Save a text file. Inside a claude.ai artifact the host handles downloads; elsewhere a normal link works.
+let dlP
+const getDownloads = () => (dlP ??= (window.claude?.use
+  ? Promise.race([window.claude.use('downloads'), new Promise((r) => setTimeout(() => r(null), 1500))]).catch(() => null)
+  : Promise.resolve(null)))
+export async function saveFile(filename, text, type = 'text/plain') {
+  const dl = await getDownloads()
+  if (dl) { try { await dl.save({ filename, data: text }) } catch { /* declined */ } return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type }))
+  a.download = filename; document.body.append(a); a.click(); a.remove()
+}
