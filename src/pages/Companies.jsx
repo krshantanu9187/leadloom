@@ -47,7 +47,7 @@ export default function Companies() {
 
   const save = (e) => {
     e.preventDefault(); if (!form.name.trim()) return
-    addCompany({ ...form, name: form.name.trim(), revenue: Number(form.revenue) || 0, industry: form.industry || 'Other', city: form.city || '—' })
+    addCompany({ ...form, name: form.name.trim(), revenue: Number(form.revenue) || 0, industry: form.industry || 'Other', city: form.city || '' })
     setForm({ name: '', industry: '', city: '', tier: 'Growth', revenue: '' }); setModal(false); setTier('All'); setInd('All industries'); setQ('')
     toast('Company added')
   }
@@ -104,7 +104,7 @@ export default function Companies() {
                       <span className="paper grid h-9 w-9 place-items-center rounded-lg font-serif text-lg text-leather-600">{c.name[0]}</span>
                       <div className="min-w-0">
                         <div className="truncate font-serif text-[16px] leading-tight">{c.name}</div>
-                        <div className="truncate text-[11px] text-[#7E6A4C]">{c.industry} · {c.city}</div>
+                        <div className="truncate text-[11px] text-[#7E6A4C]">{[c.industry, c.city].filter(Boolean).join(" · ")}</div>
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-[9px] font-semibold uppercase tracking-[0.16em] text-[#7E6A4C]">

@@ -87,7 +87,7 @@ export function ContactsPage() {
           <Paper key={c.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .03 }} className="p-5">
             <div className="flex items-center gap-3">
               <Avatar name={c.name} size={42} />
-              <div className="min-w-0 flex-1"><div className="truncate font-serif text-lg leading-tight">{c.name}</div><div className="truncate text-xs text-muted">{c.role || '—'}</div></div>
+              <div className="min-w-0 flex-1"><div className="truncate font-serif text-lg leading-tight">{c.name}</div><div className="truncate text-xs text-muted">{c.role || 'No role added'}</div></div>
               {del === c.id
                 ? <button onClick={() => { removeContact(c.id); setDel(null); toast('Contact deleted') }} className="rounded-lg bg-brick px-2.5 py-1.5 text-xs font-semibold text-white">Delete?</button>
                 : <button onClick={() => setDel(c.id)} aria-label="Delete contact" className="grid h-9 w-9 place-items-center rounded-full text-muted hover:text-brick"><Trash2 size={15} /></button>}
@@ -192,7 +192,7 @@ export function QuotesPage() {
   return (
     <div>
       <PageTitle title="Quotes" sub={`${q.length} quotes out · ${money(q.reduce((a, d) => a + d.value, 0))}`} />
-      {q.length === 0 && <p className="mt-10 text-center font-hand text-2xl text-muted">No open quotes — move a deal to Proposal to send one.</p>}
+      {q.length === 0 && <p className="mt-10 text-center font-hand text-2xl text-muted">No open quotes. Move a deal to Proposal to send one.</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {q.map((d) => (
           <Paper key={d.id} className="p-5">
@@ -206,8 +206,8 @@ export function QuotesPage() {
               </div>
             </button>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button onClick={() => { updateDeal(d.id, { stage: 'won' }); toast('Quote accepted — deal won') }} className="forest-btn rounded-xl py-2.5 text-sm font-semibold text-white">Accepted</button>
-              <button onClick={() => { updateDeal(d.id, { stage: 'qualified' }); toast('Quote declined — back to Qualified') }} className="cream-btn rounded-xl py-2.5 text-sm">Declined</button>
+              <button onClick={() => { updateDeal(d.id, { stage: 'won' }); toast('Quote accepted, deal won') }} className="forest-btn rounded-xl py-2.5 text-sm font-semibold text-white">Accepted</button>
+              <button onClick={() => { updateDeal(d.id, { stage: 'qualified' }); toast('Quote declined, back to Qualified') }} className="cream-btn rounded-xl py-2.5 text-sm">Declined</button>
             </div>
           </Paper>
         ))}
@@ -248,7 +248,7 @@ export function SettingsPage() {
         <div className="font-serif text-lg">Reset demo data</div>
         <p className="mt-1 text-sm text-muted">Restores the original deals, tasks and companies.</p>
         <button onClick={() => { reset(); setOk(true) }} className="cream-btn mt-4 flex items-center gap-2 rounded-xl px-4 py-2 text-sm"><RotateCcw size={14} /> Reset data</button>
-        {ok && <p className="mt-3 font-hand text-xl text-forest-700">Done — fresh start!</p>}
+        {ok && <p className="mt-3 font-hand text-xl text-forest-700">Done, fresh start!</p>}
       </Paper>
     </div>
   )

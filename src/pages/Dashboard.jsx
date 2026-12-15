@@ -87,9 +87,9 @@ export default function Dashboard({ setPage }) {
 
   const notes = [
     { t: `${closing.length} deals to close`, b: closing.slice(0, 2).map((d) => company(d.companyId)?.name).join(' & ') + ' this week', go: 'pipeline' },
-    { t: 'Green Delivery', b: 'Kick-off went great — send the onboarding pack', go: 'companies' },
+    { t: 'Green Delivery', b: 'Kick-off went great, send the onboarding pack', go: 'companies' },
     { t: `${due.length} tasks slipping`, b: due[0] ? due[0].text : 'All clear!', go: 'tasks' },
-    { t: `${money(top?.value || 0)} in play`, b: top ? `${top.title} — biggest open deal` : '', go: 'pipeline' },
+    { t: `${money(top?.value || 0)} in play`, b: top ? `${top.title} is the biggest open deal` : '', go: 'pipeline' },
   ]
 
   return (

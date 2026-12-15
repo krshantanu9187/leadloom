@@ -139,7 +139,7 @@ export default function Tasks() {
             style={{ backgroundImage: 'repeating-linear-gradient(180deg, transparent 0 25px, rgba(60,90,140,.25) 25px 26px)' }}>
             <div className="font-hand text-[24px] font-bold text-ink">Next calls</div>
             {contacts.slice(0, 4).map((c, i) => (
-              <div key={c.id} className="font-hand text-[19px] leading-[26px] text-ink/85">{i + 1}. {c.name} <span className="text-[15px] text-ink/50">— {c.last}</span></div>
+              <div key={c.id} className="font-hand text-[19px] leading-[26px] text-ink/85">{i + 1}. {c.name} <span className="text-[15px] text-ink/50">· {c.last}</span></div>
             ))}
           </motion.div>
           <motion.div initial={{ rotate: 0 }} animate={{ rotate: -1.2 }} className="note-shadow rounded-sm bg-[#F7CFC6] p-4">

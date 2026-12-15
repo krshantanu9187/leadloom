@@ -1,4 +1,4 @@
-// Seed data — everything is editable in the app and persisted to localStorage.
+// Seed data. Everything is editable in the app and persisted to localStorage.
 const p2 = (n) => String(n).padStart(2, '0')
 export const isoLocal = (t) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`
 const d = (offset) => { const t = new Date(); t.setDate(t.getDate() + offset); return isoLocal(t) }
@@ -49,7 +49,7 @@ export const tasks = [
   { id: 't4', text: 'Book scope workshop with Redwood', due: d(0), priority: 'med', done: false, companyId: 'c3' },
   { id: 't5', text: 'Follow up on pricing for Halcyon', due: d(0), priority: 'low', done: true, companyId: 'c5' },
   { id: 't6', text: 'Security questionnaire for Brightwater', due: d(1), priority: 'med', done: false, companyId: 'c7' },
-  { id: 't7', text: 'Demo prep — Northwind fleet pilot', due: d(1), priority: 'high', done: false, companyId: 'c2' },
+  { id: 't7', text: 'Demo prep for Northwind fleet pilot', due: d(1), priority: 'high', done: false, companyId: 'c2' },
   { id: 't8', text: 'Discovery call with Green Delivery', due: d(4), priority: 'low', done: false, companyId: 'c9' },
   { id: 't9', text: 'Quarterly review deck', due: d(5), priority: 'med', done: false, companyId: null },
 ]
@@ -65,7 +65,7 @@ export const contacts = [
 ]
 
 export const inbox = [
-  { id: 'm1', from: 'Julian Mercer', subject: 'Redlines on the MSA', preview: 'Attached our comments on sections 4 and 9 — mostly liability caps…', time: '9:42 AM', unread: true },
+  { id: 'm1', from: 'Julian Mercer', subject: 'Redlines on the MSA', preview: 'Attached our comments on sections 4 and 9, mostly liability caps…', time: '9:42 AM', unread: true },
   { id: 'm2', from: 'Grace Okafor', subject: 'Excited to get started', preview: 'Team loved the route demo. Can we do a discovery call next week?', time: '8:15 AM', unread: true },
   { id: 'm3', from: 'Priya Natarajan', subject: 'Pilot scope', preview: 'We would like to start with 40 trucks in the Midwest region…', time: 'Yesterday', unread: false },
   { id: 'm4', from: 'Noah Kim', subject: 'Re: Brand portal', preview: 'Budget is tight this quarter, could we revisit pricing tiers?', time: 'Mon', unread: false },

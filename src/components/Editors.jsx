@@ -76,7 +76,7 @@ export function CompanyModal({ id, onClose }) {
   const ct = tasks.filter((t) => t.companyId === id && !t.done)
   return (
     <Modal open={!!id} onClose={onClose} title={c.name} wide>
-      <div className="-mt-3 mb-4 text-sm text-muted">{c.industry} · {c.city}</div>
+      <div className="-mt-3 mb-4 text-sm text-muted">{[c.industry, c.city].filter(Boolean).join(" · ")}</div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label="Tier"><select className={inputCls} value={c.tier} onChange={(e) => updateCompany(id, { tier: e.target.value })}>{['Enterprise', 'Growth', 'Starter'].map((t) => <option key={t}>{t}</option>)}</select></Field>
         <Field label="Revenue (₹)"><input type="number" inputMode="numeric" className={inputCls} value={c.revenue} onChange={(e) => updateCompany(id, { revenue: Number(e.target.value) || 0 })} /></Field>
@@ -102,7 +102,7 @@ export function CompanyModal({ id, onClose }) {
 
       <div className="eyebrow mt-5">People ({cp.length})</div>
       <div className="mt-2 space-y-2">
-        {cp.length === 0 && <p className="font-hand text-lg text-muted">No contacts yet — add one from Contacts.</p>}
+        {cp.length === 0 && <p className="font-hand text-lg text-muted">No contacts yet. Add one from Contacts.</p>}
         {cp.map((p) => (
           <div key={p.id} className="inset-field flex items-center gap-3 rounded-xl px-3 py-2">
             <Avatar name={p.name} size={30} />
@@ -126,7 +126,7 @@ export function CompanyModal({ id, onClose }) {
 
       <div className="mt-6 border-t border-dashed border-[#E3D7C4] pt-4">
         {confirm
-          ? <button onClick={() => { removeCompany(id); toast('Company deleted'); onClose() }} className="w-full rounded-xl bg-brick py-2.5 text-sm font-semibold text-white">Tap again — deletes its deals & contacts too</button>
+          ? <button onClick={() => { removeCompany(id); toast('Company deleted'); onClose() }} className="w-full rounded-xl bg-brick py-2.5 text-sm font-semibold text-white">Tap again to delete (removes its deals & contacts too)</button>
           : <button onClick={() => setConfirm(true)} className="cream-btn flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm text-brick"><Trash2 size={14} /> Delete company</button>}
       </div>
     </Modal>
