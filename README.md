@@ -6,7 +6,7 @@ Built with **JavaScript: React 18 + Vite + Tailwind CSS + Framer Motion**. Every
 
 > **For business or professional use**, add a backend so data is stored safely and shared across devices and users, for example **Node.js + Express**, **Supabase / Firebase**, or **Python (Django / FastAPI)** with **PostgreSQL or MongoDB**. All data reads and writes live in `src/store.jsx`, so that is the one file to connect to your API.
 >
-> **Want a CRM for your business?** I can build one fully customised for you, with your brand, your workflow, a real backend and team logins. DM [@codex_feel](https://instagram.com/codex_feel).
+> **Running a D2C or Shopify brand?** I can build a custom CRM for your business, with Shopify orders, leads and customers in one place, your brand and your workflow. DM [@codex_feel](https://instagram.com/codex_feel).
 
 ![Dashboard](docs/dashboard.jpg)
 
