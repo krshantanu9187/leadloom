@@ -30,7 +30,7 @@ Built with **JavaScript: React 18 + Vite + Tailwind CSS + Framer Motion**. Every
 
 ## Live demo
 
-Try it in your browser (phone or desktop): **https://leadloom.netlify.app** *(link goes live after the first deploy)*
+Try it in your browser (phone or desktop): **https://leadloomcrm.netlify.app**
 
 ## Run it
 
