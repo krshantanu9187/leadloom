@@ -341,7 +341,7 @@ export function SettingsPage() {
         <Section title="Your profile" sub="Shown in the top bar and on the dashboard greeting.">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Your name"><input data-profile-name className={inputCls + ' text-base'} value={me.name} onChange={(e) => updateMember(me.id, { name: e.target.value })} placeholder="Your name" /></Field>
-            <Field label="Role"><input className={inputCls + ' text-base'} value={me.role} onChange={(e) => updateMember(me.id, { role: e.target.value })} placeholder="Sales Director" /></Field>
+            <Field label="Role"><input className={inputCls + ' text-base'} value={me.role} onChange={(e) => updateMember(me.id, { role: e.target.value })} placeholder="Founder" /></Field>
           </div>
         </Section>
 

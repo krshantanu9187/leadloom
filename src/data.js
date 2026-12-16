@@ -86,7 +86,7 @@ export const history = [58, 71, 64, 82, 90]
 export const QUOTA = 220000
 
 export const team = [
-  { id: 'SH', name: 'Shaan', role: 'Sales Director', you: true },
+  { id: 'SH', name: 'Shaan', role: 'Founder', you: true },
   { id: 'JM', name: 'Julian', role: 'Account Executive' },
   { id: 'CH', name: 'Caleb', role: 'Account Executive' },
 ]

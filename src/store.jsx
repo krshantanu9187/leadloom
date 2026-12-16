@@ -26,7 +26,8 @@ const empty = (keep = {}) => ({
 // Fill in anything an older save (or a backup file) is missing
 function normalise(s) {
   if (!s || !Array.isArray(s.deals)) return null
-  const team = Array.isArray(s.team) && s.team.some((m) => m.you) ? s.team : seed.team
+  const team = (Array.isArray(s.team) && s.team.some((m) => m.you) ? s.team : seed.team)
+    .map((m) => (m.you && m.role === 'Sales Director' ? { ...m, role: 'Founder' } : m)) // old default role
   return {
     deals: s.deals.map((d) => (d.owner === 'MB' ? { ...d, owner: 'SH' } : d)), // 'MB' was an earlier owner code
     tasks: s.tasks || [], companies: s.companies || [], contacts: s.contacts || [], inbox: s.inbox || [],
